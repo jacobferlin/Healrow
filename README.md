@@ -4,8 +4,9 @@ Visible healing spell buttons beside each party member.
 
 The solo prototype displays your full character name and a Holy Light button.
 Self-casting with another target selected has been verified in Forever.
-Reload-based party rows are implemented but have only been checked solo;
-automatic roster handling is the next step.
+Fixed party rows with secure unit watches and event-driven name updates are
+implemented. Solo display and self-casting have been verified; party roster changes
+and combat visibility still need in-game verification.
 
 ## Development
 
@@ -46,13 +47,13 @@ The workflow in `.github/workflows/tests.yml` installs Lua 5.4 and Busted 2.2.0
 on a fresh Ubuntu runner. Results appear in the repository's Actions tab.
 These checks exercise standalone Lua logic, not in-game addon behavior.
 
-## Planned automatic party rows
+## Automatic party rows: implementation awaiting in-game verification
 
-Create five rows outside combat, assigned permanently to `player` and
+Startup creates five rows outside combat, assigned permanently to `player` and
 `party1` through `party4`. A token identifies a roster slot, not a particular
 character; WoW may reassign its occupant when the roster changes.
 
-Register a secure unit watch on each row so WoW controls whether the whole row
+A secure unit watch is registered on each row so WoW controls whether the whole row
 and its child healing buttons are visible, including during combat. Each button
 must target the same token as its row. Refresh name text separately on roster/name
 events and when a row becomes visible, using `GetUnitName(unit, true)` for Forever's
@@ -69,9 +70,11 @@ flowchart TD
     H[Roster/name event or row shown] --> I[Refresh name for the same token]
 ```
 
-This design is planned, not yet verified on Forever. The current count-based startup
-will be replaced in small reviewed steps. A combat-deferred roster rebuild is not
-the intended solution for normal joins/leaves.
+The startup integration uses `SecureUnitButtonTemplate` rows and refreshes labels on
+`GROUP_ROSTER_UPDATE`, `UNIT_NAME_UPDATE`, `PLAYER_ENTERING_WORLD`, and `OnShow`.
+It does not rebuild or retarget rows in response to roster changes. In-game
+verification on Forever, especially in combat, remains pending. The earlier
+`PartyUnits` count-based module is no longer used by startup.
 
 Reference implementations: [oUF unit watching](https://github.com/oUF-wow/oUF/blob/master/ouf.lua),
 [Cell secure party headers](https://github.com/enderneko/Cell/blob/master/RaidFrames/Groups/PartyFrame.lua),
