@@ -4,7 +4,9 @@ Use TDD, one behavior at a time. The user reviews each test before implementatio
 After demonstrating a failing test, stop for review before implementing.
 After implementation, review the passing test and any refactoring together.
 Prefer trunk-based development: integrate small, frequent changes into `main`.
-Avoid long-lived feature branches; if a branch is needed, keep it short-lived.
+Use one short-lived branch per behavior; create it before changing tests or implementation.
+Review the change in a pull request and merge promptly once approved and CI passes.
+Avoid long-lived feature branches.
 Keep `main` green: demonstrate red tests locally and commit passing changes.
 Target Forever first. Classic support is deferred.
 Do not add features or publish releases without discussing them with the user.
