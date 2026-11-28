@@ -1,3 +1,5 @@
+local _, addon = ...
+
 local ActionConfiguration = {}
 
 function ActionConfiguration.forSpell(spellId, unit)
@@ -8,4 +10,4 @@ function ActionConfiguration.forSpell(spellId, unit)
     }
 end
 
-return ActionConfiguration
+addon.ActionConfiguration = ActionConfiguration

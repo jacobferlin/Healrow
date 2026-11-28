@@ -11,7 +11,10 @@ describe("SpellButton", function()
             self.attributes[name] = value
         end
 
-        local SpellButton = require("SpellButton")
+        local addon = {}
+        local loadModule = assert(loadfile("src/SpellButton.lua"))
+        loadModule("Healrow", addon)
+        local SpellButton = addon.SpellButton
         SpellButton.configure(button, action)
 
         assert.are.same(action, button.attributes)

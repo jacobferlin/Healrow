@@ -1,3 +1,5 @@
+local _, addon = ...
+
 local SpellButton = {}
 
 function SpellButton.configure(button, action)
@@ -6,4 +8,4 @@ function SpellButton.configure(button, action)
     button:SetAttribute("unit", action.unit)
 end
 
-return SpellButton
+addon.SpellButton = SpellButton
