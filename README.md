@@ -10,6 +10,23 @@ Fixed party rows with secure unit watches and event-driven name updates are
 implemented. Solo display and self-casting have been verified; party roster changes
 and combat visibility still need in-game verification.
 
+## Visual design reference
+
+See the [art-style notes and original game screenshots](docs/design/README.md)
+for the visual references and their limits.
+
+The [compact concept](docs/design/healrow-compact-concept.png) is the user-approved
+visual reference, saved on 2026-11-28. It is an AI-generated mockup, not an in-game
+screenshot of implemented Healrow behavior.
+
+![Compact Healrow design concept](docs/design/healrow-compact-concept.png)
+
+The direction uses green health bars with names inside, thin bronze borders,
+five spell buttons per row, and no enclosing window or permanent title bar.
+Health percentages are omitted at full health. Spell icons are illustrative;
+incoming healing is a visual proposal whose Forever behavior remains unverified.
+Health bars and the five-button layout are not yet implemented.
+
 ## Development
 
 Tests use Busted 2.2.0 with Lua 5.4 in the `fedora` container.

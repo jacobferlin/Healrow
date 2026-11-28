@@ -18,6 +18,9 @@ Latest gameplay commit: `ba0d928` (compact rows and shared drag handle), pushed 
 Its GitHub Actions run passed: https://github.com/jacobferlin/Healrow/actions/runs/46161142524
 This handoff and session-start guidance are a subsequent documentation change.
 Always inspect current Git status and log rather than assuming this snapshot is current.
+Session-start check confirmed `ceb74bd` on `main`, with a clean working tree and
+no divergence reported against the local `origin/main` reference. Tests were not
+rerun during this check; party verification remains the proposed next step.
 
 Eight Busted tests pass. VS Code Testing discovery and green results were confirmed
 by the user. Host commands must run through the `fedora` container; `busted` works
@@ -63,7 +66,29 @@ consider removing them in a small reviewed cleanup rather than forcing them into
 
 ## Next session
 
-First propose checking party behavior with the user when a party is available.
+Coding is paused at the user's request to study Forever's native UI style.
+The user supplied three screenshots from their client (gameplay, character/bags,
+and game menu) and reports party frames look like five regular player frames.
+Style references: thin aged bronze bevels, dark inset surfaces, brown title strips,
+gold labels, and square framed spell icons. The user agreed to a static mockup
+with current-health bars and an illustrative incoming-heal state. Prediction API
+behavior in Forever remains unverified; spell previews are a separate concern.
+The user liked the first mockup's palette and requested five buttons per row and
+lighter framing for continuous use in group content. Agreed second concept:
+names inside health bars, five buttons per row, no outer box or permanent header,
+thin bronze rims, percentage omitted at full health, incoming healing illustrative.
+The user approved saving the compact mockup as the visual reference. It is stored
+at [docs/design/healrow-compact-concept.png](docs/design/healrow-compact-concept.png)
+and linked from README.md. This is an AI-generated concept, not implemented UI;
+spell artwork and incoming healing are illustrative.
+All three original user screenshots are preserved unchanged under
+`docs/design/screenshots/`. [docs/design/README.md](docs/design/README.md) indexes
+them and records the art-style summary, selected direction, and open decisions.
+Next proposed step: agree on the first small implementation behavior when the
+user is ready to resume coding, preserving test-by-test review.
+No UI implementation is agreed; coding and tests remain paused.
+
+When coding resumes, propose checking party behavior with the user when a party is available.
 Agree on the acceptance scenario before edits; diagnose any observed failure before
 adding features. If no party is available, choose another small step together
 (e.g. obsolete module cleanup or position persistence); neither is pre-authorized here.
