@@ -138,8 +138,17 @@ returns current / maximum. Nine tests and syntax validation pass. Contract assum
 positive maximum and current within0..maximum; zero/invalid values are not handled
 yet. This slice is uncommitted and awaits user green/refactor review. No refactor
 was needed. Module is not in the TOC or UI yet, so in-game behavior is unchanged.
-Proposed next behavior: a zero maximum produces an empty fill rather than division
-by zero, reviewed as a separate failing test before implementation.
+Reviewed calculation committed as `e3d2bb2`, not pushed. Added the next uncommitted
+test: Health.fraction(0, 0) should return0 (empty fill). Demonstrated red in Fedora:
+nine successes, one failure; actual NaN versus expected0. User approved proceeding.
+Implemented an explicit maximum ==0 guard returning0 before division. All ten
+tests and syntax validation pass; no refactoring was needed. STOP for user green/
+implementation review before the next behavior. The user approved the green
+implementation; committing this zero-maximum slice. No TOC, WoW API, or UI change
+has been made. Next proposed behavior: read current and maximum health through
+injected functions for a supplied unit token, then use the reviewed fraction
+calculation. Agree on its test before implementation; do not add speculative
+clamping cases without a concrete need.
 Live health and five-button layout are not implemented. Party/combat behavior
 remains pending.
 

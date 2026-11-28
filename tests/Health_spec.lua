@@ -8,4 +8,12 @@ describe("Health", function()
 
         assert.are.equal(0.5, fraction)
     end)
+
+    it("leaves the bar empty when maximum health is zero", function()
+        local Health = loadModule("Health")
+
+        local fraction = Health.fraction(0, 0)
+
+        assert.are.equal(0, fraction)
+    end)
 end)
