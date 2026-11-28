@@ -19,7 +19,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Lua
-        run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - name: Install Lua and Busted
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4 liblua5.4-dev luarocks build-essential
+          sudo luarocks --lua-version=5.4 install busted 2.2.0-1
       - name: Run tests
-        run: lua5.4 tests/run.lua
+        run: busted

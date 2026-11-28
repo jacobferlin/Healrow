@@ -1,0 +1,3 @@
+#!/bin/sh
+# VS Code runs on the host; forward all Busted arguments into our container.
+exec /usr/bin/distrobox enter --name fedora -- busted "$@"

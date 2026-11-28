@@ -4,15 +4,8 @@
     {
       "label": "Test Healrow",
       "type": "process",
-      "command": "/usr/bin/distrobox",
-      "args": [
-        "enter",
-        "--name",
-        "fedora",
-        "--",
-        "lua",
-        "tests/run.lua"
-      ],
+      "command": "${workspaceFolder}/scripts/busted-host",
+      "args": [],
       "options": {
         "cwd": "${workspaceFolder}"
       },

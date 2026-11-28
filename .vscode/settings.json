@@ -1,0 +1,5 @@
+{
+  "busted-test-explorer.executable": "${workspaceFolder}/scripts/busted-host",
+  "busted-test-explorer.cwd": "${workspaceFolder}",
+  "busted-test-explorer.testfilepattern": "tests/**/*_spec.lua"
+}
