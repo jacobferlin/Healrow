@@ -125,15 +125,21 @@ libpng and area-resampled with alpha weighting to WoW's power-of-two texture siz
 no runtime image dependency was added. The user also confirmed hover/press, self-casting with another target selected,
 and dragging still work. Custom-frame slice committed as `7f25bd9`; not pushed.
 
-The user verified the header-free drag slice and agreed to commit it: permanent drag header and
+Header-free drag slice committed as `2912c8c` on main, not pushed: permanent drag header and
 28px row offset removed; panel height reduced to match its five 45px rows at48px
 spacing. Each healthPreview now receives left-drag events and moves the shared
 panel through startMoving/stopMoving callbacks. InCombatLockdown guards drag start;
 spell buttons have no drag handlers. Eight tests and syntax validation pass.
 User confirmed it still works and looks good after the agreed in-game checks.
-Entering combat mid-drag remains unverified. Next authorized step is one failing
-test for a pure current/max-health fill calculation; stop for user review before
-implementation. Live WoW health events and UI updates are separate later slices.
+Entering combat mid-drag remains unverified. User reviewed the demonstrated red
+test in tests/Health_spec.lua: Health.fraction(320, 640) returns0.5 (half bar).
+Implemented src/Health.lua as a pure module on the shared addon table; fraction
+returns current / maximum. Nine tests and syntax validation pass. Contract assumes
+positive maximum and current within0..maximum; zero/invalid values are not handled
+yet. This slice is uncommitted and awaits user green/refactor review. No refactor
+was needed. Module is not in the TOC or UI yet, so in-game behavior is unchanged.
+Proposed next behavior: a zero maximum produces an empty fill rather than division
+by zero, reviewed as a separate failing test before implementation.
 Live health and five-button layout are not implemented. Party/combat behavior
 remains pending.
 
