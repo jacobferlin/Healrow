@@ -19,3 +19,16 @@ Explain what each new file does, how code is loaded and executed, and the limits
 what automated tests prove versus what requires in-game verification.
 Distinguish standalone Lua tooling from WoW's embedded Lua runtime.
 Keep explanations focused, and preserve the user's review of each test and implementation.
+
+## Architecture
+
+Prefer lightweight hexagonal architecture (ports and adapters) without unnecessary boilerplate.
+Keep decisions and data transformations pure and independent of WoW globals.
+Keep WoW API calls and UI mutations at the boundary, connected by a small startup file.
+Use function arguments or small tables as ports; avoid interface classes, adapter
+hierarchies, and dependency injection containers unless a concrete need emerges.
+Prefer ordinary functions and module tables over class-based designs.
+Keep `src/` flat until the code warrants more structure. Extract modules for clear
+responsibilities, not merely to introduce layers or wrap existing calls.
+Test meaningful behavior; verify assembled UI and protected actions in-game rather
+than adding tests that only mirror trivial wiring or visual implementation details.
