@@ -1,3 +1,5 @@
+local loadModule = dofile("tests/support/loadModule.lua")
+
 describe("SpellButton", function()
     it("applies the spell action attributes to the button", function()
         local action = {
@@ -11,10 +13,7 @@ describe("SpellButton", function()
             self.attributes[name] = value
         end
 
-        local addon = {}
-        local loadModule = assert(loadfile("src/SpellButton.lua"))
-        loadModule("Healrow", addon)
-        local SpellButton = addon.SpellButton
+        local SpellButton = loadModule("SpellButton")
         SpellButton.configure(button, action)
 
         assert.are.same(action, button.attributes)
