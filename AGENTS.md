@@ -1,5 +1,9 @@
 # Healrow collaboration
 
+At session start, read `HANDOFF.md` and `README.md`, then inspect Git status before editing.
+At session end, update `HANDOFF.md` with verified progress, remaining uncertainties,
+and the next proposed step. Keep it a current snapshot, not a growing session log.
+
 Use TDD, one behavior at a time. The user reviews each test before implementation.
 After demonstrating a failing test, stop for review before implementing.
 After implementation, review the passing test and any refactoring together.

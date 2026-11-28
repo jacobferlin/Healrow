@@ -2,6 +2,8 @@
 
 Visible healing spell buttons beside each party member.
 
+For session continuity, read [AGENTS.md](AGENTS.md) and [HANDOFF.md](HANDOFF.md).
+
 The solo prototype displays your full character name and a Holy Light button.
 Self-casting with another target selected has been verified in Forever.
 Fixed party rows with secure unit watches and event-driven name updates are
