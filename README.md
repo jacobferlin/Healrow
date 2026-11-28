@@ -5,9 +5,15 @@ Visible healing spell buttons beside each party member.
 For session continuity, read [AGENTS.md](AGENTS.md) and [HANDOFF.md](HANDOFF.md).
 
 The solo prototype displays your full character name and a Holy Light button.
-Each name now sits inside a static full green health-bar preview with a custom bronze
-border shared with the square Holy Light button. This is a visual prototype only: it does not show actual
-health or incoming healing. The user approved its appearance in Forever.
+Each name sits inside a health bar with a custom bronze border shared with the
+square Holy Light button. Appearance was approved in Forever. The latest integration
+reads current health when a row is created or shown; continuous health-change updates
+and incoming healing are not implemented yet. The user confirmed no client errors
+and working casting/dragging after integration. Partial-health fill accuracy remains
+unverified; the injured-reload check was skipped at the user's request.
+Forever may return health as a secret number. Startup forwards health and maximum
+directly to a native StatusBar, which computes the fill inside WoW; addon Lua must
+not divide or compare those values. Standalone tests cannot reproduce that runtime.
 The bar and button now share a 43-pixel outer height; the button remains square.
 Both use [the custom frame asset](media/BronzeFrame.tga), an uncompressed 256x256
 32-bit TGA with a transparent center. The bar preserves corners and stretches only

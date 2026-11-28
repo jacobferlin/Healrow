@@ -54,7 +54,7 @@ local function createRow(unit, index)
     row:SetSize(260, 45)
     row:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -(index - 1) * 48)
 
-    -- Appearance preview only: a full green texture, not a live health reading.
+    -- Read health on creation/show; continuous health events are a later slice.
     -- BackdropTemplate supplies WoW's reusable background/border drawing methods.
     local healthPreview = CreateFrame("Frame", nil, row, "BackdropTemplate")
     healthPreview:SetSize(207, 43)
@@ -71,18 +71,23 @@ local function createRow(unit, index)
     })
     healthPreview:SetBackdropColor(0.06, 0.05, 0.04, 1)
 
-    local fill = healthPreview:CreateTexture(nil, "ARTWORK")
+    -- Native StatusBar handles protected health values inside WoW, not Lua math.
+    local fill = CreateFrame("StatusBar", nil, healthPreview)
+    fill:EnableMouse(false)
     fill:SetPoint("TOPLEFT", healthPreview, "TOPLEFT", 3, -2)
-    fill:SetPoint("BOTTOMRIGHT", healthPreview, "BOTTOMRIGHT", -3, 3)
+    fill:SetSize(201, 38)
     -- A gentle vertical shade avoids the stock status texture's strong center shine.
-    fill:SetColorTexture(1, 1, 1, 1)
-    fill:SetGradient("VERTICAL",
+    fill:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+    fill:GetStatusBarTexture():SetGradient("VERTICAL",
         CreateColor(0.07, 0.36, 0.04, 1),
         CreateColor(0.12, 0.52, 0.07, 1))
 
-    drawHealthBorder(healthPreview)
+    -- Child frame keeps the rim and name above the native bar's fill region.
+    local foreground = CreateFrame("Frame", nil, fill)
+    foreground:SetAllPoints(healthPreview)
+    drawHealthBorder(foreground)
 
-    local name = healthPreview:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local name = foreground:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     name:SetPoint("LEFT", healthPreview, "LEFT", 8, 0)
     name:SetWidth(191)
     name:SetJustifyH("LEFT")
@@ -94,12 +99,21 @@ local function createRow(unit, index)
         name:SetText(GetUnitName(unit, true))
     end
 
-    row:SetScript("OnShow", refreshName)
+    --- Forward this token's health to WoW without inspecting protected values.
+    local function refreshHealth()
+        addon.Health.updateBar(unit, fill, UnitHealth, UnitHealthMax)
+    end
+
+    row:SetScript("OnShow", function()
+        refreshName()
+        refreshHealth()
+    end)
     row:SetScript("OnEvent", refreshName)
     row:RegisterEvent("GROUP_ROSTER_UPDATE")
     row:RegisterEvent("UNIT_NAME_UPDATE")
     row:RegisterEvent("PLAYER_ENTERING_WORLD")
     refreshName()
+    refreshHealth()
 
     -- Temporary prototype: Holy Light ID confirmed on the development character.
     local action = addon.ActionConfiguration.forSpell(647, unit)

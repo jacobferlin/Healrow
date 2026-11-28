@@ -32,4 +32,36 @@ describe("Health", function()
 
         assert.are.equal(0.25, fraction)
     end)
+
+    it("passes opaque health values to the bar without calculating a fraction", function()
+        local Health = loadModule("Health")
+        -- Tables stand in for values Lua must not do arithmetic on.
+        -- They do not reproduce WoW's secret-value runtime.
+        local current = {}
+        local maximum = {}
+        local values = {}
+        local bar = {
+            SetMinMaxValues = function(_, minimum, limit)
+                values.minimum = minimum
+                values.maximum = limit
+            end,
+            SetValue = function(_, value)
+                values.current = value
+            end,
+        }
+        local function unitHealth(unit)
+            assert.are.equal("party2", unit)
+            return current
+        end
+        local function unitHealthMax(unit)
+            assert.are.equal("party2", unit)
+            return maximum
+        end
+
+        Health.updateBar("party2", bar, unitHealth, unitHealthMax)
+
+        assert.are.equal(0, values.minimum)
+        assert.are.equal(maximum, values.maximum)
+        assert.are.equal(current, values.current)
+    end)
 end)

@@ -6,4 +6,5 @@
 src/ActionConfiguration.lua
 src/SpellButton.lua
 src/PartyRow.lua
+src/Health.lua
 src/Startup.lua

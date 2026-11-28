@@ -159,6 +159,41 @@ tests and syntax validation pass; no refactoring needed. User approved the green
 implementation; committing this slice. No WoW UI changes. Next proposed step:
 load Health via the TOC and connect the bar to current health at startup/on-show,
 with agreed in-game verification. Event-driven updates should be a separate slice.
+Reader committed as `88e49c2`. User authorized initial UI integration; now
+uncommitted: TOC loads Health before Startup, refreshHealth reads the row token
+through UnitHealth/UnitHealthMax on creation and OnShow, sizes fill to201*fraction,
+and hides it when empty. Fill height is38 with existing insets. Eleven tests and
+syntax validation pass. No new test mirrors UI wiring. Next in-game check: reload
+outside combat at full health, then reload while injured and verify proportional
+fill/dark missing health, readable name, and working casting/dragging. It does not
+yet follow damage/healing continuously. Fresh login/world transitions remain
+unverified. STOP for in-game review before commit or event-driven updates.
+
+BLOCKING CLIENT FINDING: Forever UnitHealth returned a secret number and the
+current initial integration errors in Health.fraction during division. Ordinary
+Lua tests cannot model the game's secret-value rules. Do not use fraction,
+arithmetic, comparisons, or Lua width calculation on these health values.
+Blizzard SimpleStatusBarAPIDocumentation marks SetMinMaxValues and SetValue as
+AllowedWhenTainted; native UI passes UnitHealthMax/UnitHealth directly to them.
+Proposed correction: a native StatusBar renders the value, with existing gradient,
+custom border and name layered appropriately. No restriction bypass is intended.
+Added failing regression test for Health.updateBar forwarding opaque table tokens
+to a fake bar's range/value setters unchanged, with the correct party2 unit.
+Eleven tests pass and one errors (updateBar missing). These tokens check forwarding,
+not actual secret handling. STOP for user test review before implementation.
+User approved the test. Implemented Health.updateBar to forward maximum/current
+unchanged to SetMinMaxValues/SetValue. Startup now uses a fixed-size native StatusBar
+with the existing gradient, with a child foreground frame for border/name layering.
+No fraction, width arithmetic, or zero comparisons are applied to client health.
+All twelve tests and syntax validation pass. User confirmed no client errors and
+working casting/dragging. They explicitly chose to skip reloading while injured;
+do not ask them to repeat that check. Partial-health fill accuracy remains
+unverified. Correction remains uncommitted. Still reads only on
+creation/show; health events remain out of scope. Existing fraction/readFraction
+helpers remain for ordinary-number tests but are documented unsafe for secret
+health and unused by startup; consider removing this obsolete path in reviewed
+cleanup after native display is verified. Zero-range behavior requires client
+verification rather than assuming the old arithmetic test establishes it.
 Live health and five-button layout are not implemented. Party/combat behavior
 remains pending.
 
