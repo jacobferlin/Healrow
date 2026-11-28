@@ -18,3 +18,10 @@ In VS Code, use **Tasks: Run Test Task**.
 The first test passes: a spell action configuration preserves the supplied spell ID
 and targets the player. Its spell ID is a fixture, not a verified Forever Holy Light ID.
 No addon manifest or in-game integration exists yet.
+
+## Continuous integration
+
+GitHub Actions runs `lua5.4 tests/run.lua` on pushes and pull requests.
+The workflow is defined in `.github/workflows/tests.yml` and runs on a fresh
+Ubuntu runner with Lua 5.4 installed. Results appear in the repository's Actions tab.
+These checks exercise standalone Lua logic, not in-game addon behavior.
