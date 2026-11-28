@@ -7,4 +7,5 @@ src/ActionConfiguration.lua
 src/SpellButton.lua
 src/PartyRow.lua
 src/Health.lua
+src/PanelMovement.lua
 src/Startup.lua

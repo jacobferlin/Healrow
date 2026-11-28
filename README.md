@@ -7,8 +7,10 @@ For session continuity, read [AGENTS.md](AGENTS.md) and [HANDOFF.md](HANDOFF.md)
 The solo prototype displays your full character name and a Holy Light button.
 Each name sits inside a health bar with a custom bronze border shared with the
 square Holy Light button. Appearance was approved in Forever. The latest integration
-reads current health when a row is created or shown; continuous health-change updates
-and incoming healing are not implemented yet. The user confirmed no client errors
+reads current health when a row is created or shown and now listens to
+`UNIT_HEALTH` filtered by its fixed unit token. Continuous health-change updates
+await in-game verification; maximum-health events and incoming healing are not
+implemented yet. The user confirmed no client errors
 and working casting/dragging after integration. Partial-health fill accuracy remains
 unverified; the injured-reload check was skipped at the user's request.
 Forever may return health as a secret number. Startup forwards health and maximum
@@ -27,6 +29,8 @@ The permanent drag header has now been removed. Drag a health-bar area to move
 the shared panel outside combat; spell buttons retain their casting role.
 The user confirmed this interaction change works in-game. Entering combat during
 an active drag remains unverified.
+Both drag start and stop are now guarded against combat lockdown; the user
+confirmed a combat drag attempt no longer produces a blocked-action warning.
 Self-casting with another target selected has been verified in Forever.
 Fixed party rows with secure unit watches and event-driven name updates are
 implemented. Solo display and self-casting have been verified; party roster changes

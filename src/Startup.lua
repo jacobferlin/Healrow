@@ -17,7 +17,7 @@ end
 
 --- Finish dragging a health bar; spell buttons have no drag handlers.
 local function stopMoving()
-    panel:StopMovingOrSizing()
+    addon.PanelMovement.stop(panel, InCombatLockdown)
 end
 
 -- One transparent custom rim serves square buttons and wide bars.
@@ -54,7 +54,7 @@ local function createRow(unit, index)
     row:SetSize(260, 45)
     row:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -(index - 1) * 48)
 
-    -- Read health on creation/show; continuous health events are a later slice.
+    -- Read health on creation/show and on WoW-filtered changes for this token.
     -- BackdropTemplate supplies WoW's reusable background/border drawing methods.
     local healthPreview = CreateFrame("Frame", nil, row, "BackdropTemplate")
     healthPreview:SetSize(207, 43)
@@ -108,7 +108,15 @@ local function createRow(unit, index)
         refreshName()
         refreshHealth()
     end)
-    row:SetScript("OnEvent", refreshName)
+    row:SetScript("OnEvent", function(_, event)
+        if event == "UNIT_HEALTH" then
+            refreshHealth()
+        else
+            refreshName()
+        end
+    end)
+    -- WoW filters health notifications to this row's fixed unit token.
+    row:RegisterUnitEvent("UNIT_HEALTH", unit)
     row:RegisterEvent("GROUP_ROSTER_UPDATE")
     row:RegisterEvent("UNIT_NAME_UPDATE")
     row:RegisterEvent("PLAYER_ENTERING_WORLD")

@@ -194,6 +194,31 @@ helpers remain for ordinary-number tests but are documented unsafe for secret
 health and unused by startup; consider removing this obsolete path in reviewed
 cleanup after native display is verified. Zero-range behavior requires client
 verification rather than assuming the old arithmetic test establishes it.
+Initial secret-safe display committed as `b2274aa`; not pushed. User authorized
+health events, then agreed to drop the proposed shouldRefresh interface/test in
+favor of WoW's native unit filtering. No shouldRefresh implementation exists.
+Startup now registers UNIT_HEALTH via RegisterUnitEvent(event, unit) on each fixed
+row; OnEvent refreshes health for that event and keeps existing name handling for
+other events. Twelve tests and syntax validation pass; no redundant wiring test.
+This slice is uncommitted. Next in-game check: reload once, then observe health
+fall/recover during normal play without further reloads; verify casting/dragging
+and no secret-value errors. Do not request an injured reload (user skipped it).
+User confirmed continuous health updates without errors and working casting/
+dragging. This health-event slice remains uncommitted. They reported an 'Interface
+action failed because of an AddOn' chat warning when attempting a combat drag.
+StartMoving is guarded, but OnDragStop unconditionally calls StopMovingOrSizing;
+this is a likely source, not yet confirmed by a blocked-action trace.
+Added tests/PanelMovement_spec.lua requiring no StopMovingOrSizing call while
+InCombatLockdown is true. Red: twelve successes, one error (module missing).
+User approved the regression test. Added src/PanelMovement.lua with stop(panel,
+inCombatLockdown): calls StopMovingOrSizing only outside combat. TOC loads the
+module before Startup; the drag-stop callback delegates to it. Thirteen tests and
+syntax validation pass; no additional refactor. User confirmed combat drag attempts
+no longer produce the warning. Guard fix and health-event updates are uncommitted.
+Normal dragging/casting after this guard change have not been separately reported.
+Starting a drag outside
+combat then entering combat is still unresolved; this guard does not solve it.
+Maximum-health events and initial world/roster health refresh remain later slices.
 Live health and five-button layout are not implemented. Party/combat behavior
 remains pending.
 
