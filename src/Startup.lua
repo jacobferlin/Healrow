@@ -39,7 +39,7 @@ end)
 local function createRow(unit, index)
     local row = CreateFrame("Button", nil, panel, "SecureUnitButtonTemplate")
     row:EnableMouse(false)
-    row:SetSize(260, 40)
+    row:SetSize(260, 45)
     row:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -28 - (index - 1) * 48)
 
     local name = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -64,16 +64,36 @@ local function createRow(unit, index)
     local button = addon.SpellButton.create(row, CreateFrame)
     addon.SpellButton.configure(button, action)
 
-    button:SetSize(120, 40)
+    button:SetSize(45, 45)
     button:SetPoint("RIGHT", row, "RIGHT", 0, 0)
 
-    local background = button:CreateTexture(nil, "BACKGROUND")
-    background:SetAllPoints(button)
-    background:SetColorTexture(0.15, 0.25, 0.4, 1)
+    -- Resolve artwork from the same spell ID used by the secure action.
+    local icon = button:CreateTexture(nil, "BACKGROUND")
+    icon:SetAllPoints(button)
+    icon:SetTexture(C_Spell.GetSpellTexture(action.spell))
 
-    local label = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    label:SetPoint("CENTER", button, "CENTER", 0, 0)
-    label:SetText("Holy Light")
+    -- The mask includes padding: use its native atlas size, not the icon's size,
+    -- so the visible cutout fills the rim rather than shrinking the spell artwork.
+    local iconMask = button:CreateMaskTexture()
+    iconMask:SetAtlas("UI-HUD-ActionBar-IconFrame-Mask", true)
+    iconMask:SetPoint("CENTER", icon, "CENTER", 0, 0)
+    icon:AddMaskTexture(iconMask)
+
+    -- Normal atlas confirmed on Forever's ActionButton1 in-game.
+    -- Match Blizzard's default 45-pixel button and 46x45 border artwork.
+    button:SetNormalAtlas("UI-HUD-ActionBar-IconFrame")
+    button:SetPushedAtlas("UI-HUD-ActionBar-IconFrame-Down")
+    button:SetHighlightAtlas("UI-HUD-ActionBar-IconFrame-Mouseover")
+    local textures = {
+        button:GetNormalTexture(),
+        button:GetPushedTexture(),
+        button:GetHighlightTexture(),
+    }
+    for _, texture in ipairs(textures) do
+        texture:ClearAllPoints()
+        texture:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
+        texture:SetSize(46, 45)
+    end
 
     -- Register last: the watch may immediately show or hide the whole row.
     addon.PartyRow.watchUnit(row, unit, RegisterUnitWatch)

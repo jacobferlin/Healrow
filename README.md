@@ -5,6 +5,15 @@ Visible healing spell buttons beside each party member.
 For session continuity, read [AGENTS.md](AGENTS.md) and [HANDOFF.md](HANDOFF.md).
 
 The solo prototype displays your full character name and a Holy Light button.
+The button now uses a 45-pixel spell icon and Blizzard action-bar border, pressed,
+and hover atlases. The user verified the normal icon fill and border match the
+native buttons in Forever, and confirmed dragging and self-casting with another
+target selected still work. Hover/press appearance remains unconfirmed. The normal atlas
+`UI-HUD-ActionBar-IconFrame` was confirmed on Forever's native action button.
+Blizzard's action-bar icon mask clips the square artwork to the button silhouette.
+The size matches Blizzard's default; custom action-bar scale may differ.
+Startup obtains the
+icon with `C_Spell.GetSpellTexture(647)` from the same ID used for casting.
 Self-casting with another target selected has been verified in Forever.
 Fixed party rows with secure unit watches and event-driven name updates are
 implemented. Solo display and self-casting have been verified; party roster changes

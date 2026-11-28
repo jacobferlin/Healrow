@@ -18,9 +18,9 @@ Latest gameplay commit: `ba0d928` (compact rows and shared drag handle), pushed 
 Its GitHub Actions run passed: https://github.com/jacobferlin/Healrow/actions/runs/46161142524
 This handoff and session-start guidance are a subsequent documentation change.
 Always inspect current Git status and log rather than assuming this snapshot is current.
-Session-start check confirmed `ceb74bd` on `main`, with a clean working tree and
-no divergence reported against the local `origin/main` reference. Tests were not
-rerun during this check; party verification remains the proposed next step.
+Design references were committed on `main` as `1631c2d`; not pushed. The working
+tree was clean immediately after that commit. Tests were not rerun for the
+documentation/image changes. This handoff update follows that commit.
 
 Eight Busted tests pass. VS Code Testing discovery and green results were confirmed
 by the user. Host commands must run through the `fedora` container; `busted` works
@@ -84,9 +84,22 @@ spell artwork and incoming healing are illustrative.
 All three original user screenshots are preserved unchanged under
 `docs/design/screenshots/`. [docs/design/README.md](docs/design/README.md) indexes
 them and records the art-style summary, selected direction, and open decisions.
-Next proposed step: agree on the first small implementation behavior when the
-user is ready to resume coding, preserving test-by-test review.
-No UI implementation is agreed; coding and tests remain paused.
+The first visual slice is implemented: Startup.lua creates a
+45x45 Holy Light icon using C_Spell.GetSpellTexture(action.spell). Normal atlas
+UI-HUD-ActionBar-IconFrame (texture ID 7948326) was confirmed by the user on
+Forever's ActionButton1. The rim and pressed/hover atlases use 46x45 dimensions.
+The icon mask uses its native atlas size with a centered anchor; sizing the mask
+to the button clipped too much artwork. No bundled images or new modules needed.
+Secure casting attributes and dragging are unchanged. Custom action-bar scale is
+not accounted for. The user confirmed the normal icon fill and border now match
+native buttons in a comparison screenshot, and confirmed dragging and self-casting
+with another target selected still work. Hover/press appearance is unconfirmed.
+The user requested committing this slice before continuing.
+
+Eight existing tests and luac syntax validation passed in Fedora via
+flatpak-spawn --host (the sandbox lacks /usr/bin/distrobox directly). No tests
+were added to mirror visual wiring. Next step after this commit: agree an acceptance scenario for static
+health-bar styling without live health updates. Party/combat checks remain pending.
 
 When coding resumes, propose checking party behavior with the user when a party is available.
 Agree on the acceptance scenario before edits; diagnose any observed failure before
