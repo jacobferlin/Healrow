@@ -5,15 +5,18 @@ Visible healing spell buttons beside each party member.
 For session continuity, read [AGENTS.md](AGENTS.md) and [HANDOFF.md](HANDOFF.md).
 
 The solo prototype displays your full character name and a Holy Light button.
-The button now uses a 45-pixel spell icon and Blizzard action-bar border, pressed,
-and hover atlases. The user verified the normal icon fill and border match the
-native buttons in Forever, and confirmed dragging and self-casting with another
-target selected still work. Hover/press appearance remains unconfirmed. The normal atlas
-`UI-HUD-ActionBar-IconFrame` was confirmed on Forever's native action button.
-Blizzard's action-bar icon mask clips the square artwork to the button silhouette.
-The size matches Blizzard's default; custom action-bar scale may differ.
-Startup obtains the
-icon with `C_Spell.GetSpellTexture(647)` from the same ID used for casting.
+Each name now sits inside a static full green health-bar preview with a custom bronze
+border shared with the square Holy Light button. This is a visual prototype only: it does not show actual
+health or incoming healing. The user approved its appearance in Forever.
+The bar and button now share a 43-pixel outer height; the button remains square.
+Both use [the custom frame asset](media/BronzeFrame.tga), an uncompressed 256x256
+32-bit TGA with a transparent center. The bar preserves corners and stretches only
+straight edges. The generated source is preserved in
+[the design references](docs/design/README.md). WoW loads the image by its addon
+texture path; it is not listed as executable code in the TOC.
+The real spell icon comes from `C_Spell.GetSpellTexture(647)` and is not tinted.
+The custom frames, hover/pressed feedback, self-casting with another target selected,
+and dragging were confirmed in-game by the user.
 Self-casting with another target selected has been verified in Forever.
 Fixed party rows with secure unit watches and event-driven name updates are
 implemented. Solo display and self-casting have been verified; party roster changes
@@ -34,7 +37,7 @@ The direction uses green health bars with names inside, thin bronze borders,
 five spell buttons per row, and no enclosing window or permanent title bar.
 Health percentages are omitted at full health. Spell icons are illustrative;
 incoming healing is a visual proposal whose Forever behavior remains unverified.
-Health bars and the five-button layout are not yet implemented.
+Live health bars and the five-button layout are not yet implemented.
 
 ## Development
 

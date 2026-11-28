@@ -59,7 +59,7 @@ consistency. Also check entering combat during an active drag; only the drag-sta
 guard has been implemented. Do not claim combat behavior is verified.
 
 Only Holy Light 647 is configured. No automatic rank selection, class presets,
-spell editor, saved position, health bars, or group-only visibility setting exists.
+spell editor, saved position, live health bars, or group-only visibility setting exists.
 Solo visibility is intentional for development. Raid behavior is not supported or verified.
 The old PartyUnits count module and its two tests remain but startup no longer uses it;
 consider removing them in a small reviewed cleanup rather than forcing them into the design.
@@ -94,12 +94,38 @@ Secure casting attributes and dragging are unchanged. Custom action-bar scale is
 not accounted for. The user confirmed the normal icon fill and border now match
 native buttons in a comparison screenshot, and confirmed dragging and self-casting
 with another target selected still work. Hover/press appearance is unconfirmed.
-The user requested committing this slice before continuing.
+This slice is committed as `01ad051` on main; not pushed.
 
 Eight existing tests and luac syntax validation passed in Fedora via
 flatpak-spawn --host (the sandbox lacks /usr/bin/distrobox directly). No tests
-were added to mirror visual wiring. Next step after this commit: agree an acceptance scenario for static
-health-bar styling without live health updates. Party/combat checks remain pending.
+were added to mirror visual wiring. The user authorized appearance-only health bars, then approved custom bar and
+button proofs after adapting native rims proved unsatisfactory. The button must
+remain square and share the bar's exact outer height. Selected proof is
+`docs/design/healrow-matching-frames-proof.png`; obsolete mismatched proofs were
+removed by the user.
+
+Current implementation in Startup.lua (user reviewed and requested commit):
+- Static green bar 207x43, square Holy Light button 43x43, both centered on 45px rows.
+- Shared custom rim `media/BronzeFrame.tga`: 256x256 uncompressed 32-bit TGA,
+  transparent center; original generated PNG at docs/design/healrow-frame-source.png.
+- Local drawHealthBorder uses eight slices with 16% corner cuts; native atlas
+  cropping/tint experiments and all diagnostic previews are removed.
+- Real spell icon still comes from C_Spell.GetSpellTexture(647), with the existing
+  Blizzard icon mask scaled from 45px to43px. Icon art is not replaced by generated art.
+- Normal custom rim, darker pressed rim, additive hover rim; protected action
+  configuration, unit watches, name events, and drag handle unchanged.
+- No live health values/events, incoming healing, or five-button layout.
+
+The user approved the custom frames' in-game appearance and removed obsolete
+mismatched proofs. Documentation links now follow the remaining proof filename.
+Eight Busted tests and luac validation pass in Fedora. TGA dimensions, alpha, and
+transparent center verified during conversion. The PNG was decoded with system
+libpng and area-resampled with alpha weighting to WoW's power-of-two texture size;
+no runtime image dependency was added. The user also confirmed hover/press, self-casting with another target selected,
+and dragging still work, and requested committing this slice. Visual assets and
+code are ready to commit together; no push requested. Next proposed step: agree
+on one small follow-up behavior or visual slice before editing. Live health and
+five-button layout are not implemented. Party/combat behavior remains pending.
 
 When coding resumes, propose checking party behavior with the user when a party is available.
 Agree on the acceptance scenario before edits; diagnose any observed failure before
