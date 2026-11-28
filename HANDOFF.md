@@ -214,12 +214,25 @@ User approved the regression test. Added src/PanelMovement.lua with stop(panel,
 inCombatLockdown): calls StopMovingOrSizing only outside combat. TOC loads the
 module before Startup; the drag-stop callback delegates to it. Thirteen tests and
 syntax validation pass; no additional refactor. User confirmed combat drag attempts
-no longer produce the warning. Guard fix and health-event updates are uncommitted.
+no longer produce the warning. Guard fix and health-event updates committed as
+`35e4ce4` on main; not pushed.
 Normal dragging/casting after this guard change have not been separately reported.
 Starting a drag outside
 combat then entering combat is still unresolved; this guard does not solve it.
-Maximum-health events and initial world/roster health refresh remain later slices.
-Live health and five-button layout are not implemented. Party/combat behavior
+Latest uncommitted slice: Startup registers UNIT_MAXHEALTH through RegisterUnitEvent
+for each fixed token; it shares the secret-safe refreshHealth path with UNIT_HEALTH.
+Thirteen tests and syntax validation pass. No redundant wiring test added. Next
+in-game result: user reports no errors but maximum-health changes are difficult
+to distinguish visually, including on the native bar. Treat range updates as
+unconfirmed, not failed: current/max may change together while the bar stays full.
+Do not ask for injured reload. Additional verification can wait for ordinary play
+or a separately agreed event diagnostic; no health-value inspection is needed.
+User requested commit/push and a break with that limitation documented.
+Session stops here. Next session: read this snapshot and current Git status/log;
+propose health refresh on login/world entry and roster changes before edits.
+Preserve one-behavior test review; do not resume implementation without discussion.
+Initial world/roster health refresh remains a later slice.
+Five-button layout is not implemented. Party/combat behavior
 remains pending.
 
 When coding resumes, propose checking party behavior with the user when a party is available.

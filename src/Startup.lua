@@ -109,7 +109,7 @@ local function createRow(unit, index)
         refreshHealth()
     end)
     row:SetScript("OnEvent", function(_, event)
-        if event == "UNIT_HEALTH" then
+        if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
             refreshHealth()
         else
             refreshName()
@@ -117,6 +117,7 @@ local function createRow(unit, index)
     end)
     -- WoW filters health notifications to this row's fixed unit token.
     row:RegisterUnitEvent("UNIT_HEALTH", unit)
+    row:RegisterUnitEvent("UNIT_MAXHEALTH", unit)
     row:RegisterEvent("GROUP_ROSTER_UPDATE")
     row:RegisterEvent("UNIT_NAME_UPDATE")
     row:RegisterEvent("PLAYER_ENTERING_WORLD")

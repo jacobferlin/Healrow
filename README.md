@@ -8,9 +8,10 @@ The solo prototype displays your full character name and a Holy Light button.
 Each name sits inside a health bar with a custom bronze border shared with the
 square Holy Light button. Appearance was approved in Forever. The latest integration
 reads current health when a row is created or shown and now listens to
-`UNIT_HEALTH` filtered by its fixed unit token. Continuous health-change updates
-await in-game verification; maximum-health events and incoming healing are not
-implemented yet. The user confirmed no client errors
+`UNIT_HEALTH` and `UNIT_MAXHEALTH` filtered by its fixed unit token. Continuous
+health changes were verified in-game; maximum-health handling produces no client
+errors, but its range update remains visually unconfirmed. Incoming healing is not
+implemented. The user confirmed no client errors
 and working casting/dragging after integration. Partial-health fill accuracy remains
 unverified; the injured-reload check was skipped at the user's request.
 Forever may return health as a secret number. Startup forwards health and maximum
