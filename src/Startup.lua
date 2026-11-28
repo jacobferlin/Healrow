@@ -3,36 +3,22 @@ local _, addon = ...
 -- All rows share this anchor so dragging preserves their spacing.
 -- Position persistence is intentionally deferred; reload starts at the default anchor.
 local panel = CreateFrame("Frame", nil, UIParent)
-panel:SetSize(260, 260)
+panel:SetSize(260, 237)
 panel:SetPoint("TOP", UIParent, "CENTER", 0, 40)
 panel:SetMovable(true)
 panel:SetClampedToScreen(true)
 
-local handle = CreateFrame("Frame", nil, panel)
-handle:SetSize(260, 24)
-handle:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, 0)
-handle:EnableMouse(true)
-handle:RegisterForDrag("LeftButton")
-
-local handleBackground = handle:CreateTexture(nil, "BACKGROUND")
-handleBackground:SetAllPoints(handle)
-handleBackground:SetColorTexture(0.08, 0.1, 0.15, 0.85)
-
-local handleLabel = handle:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-handleLabel:SetPoint("CENTER", handle, "CENTER", 0, 0)
-handleLabel:SetText("Healrow - drag to move")
-
---- Start moving the shared anchor only while protected layout changes are allowed.
-handle:SetScript("OnDragStart", function()
+--- Move the shared anchor only while protected layout changes are allowed.
+local function startMoving()
     if not InCombatLockdown() then
         panel:StartMoving()
     end
-end)
+end
 
---- Finish an active drag; spell buttons have no drag handlers.
-handle:SetScript("OnDragStop", function()
+--- Finish dragging a health bar; spell buttons have no drag handlers.
+local function stopMoving()
     panel:StopMovingOrSizing()
-end)
+end
 
 -- One transparent custom rim serves square buttons and wide bars.
 local frameTexture = "Interface\\AddOns\\Healrow\\media\\BronzeFrame"
@@ -66,13 +52,17 @@ local function createRow(unit, index)
     local row = CreateFrame("Button", nil, panel, "SecureUnitButtonTemplate")
     row:EnableMouse(false)
     row:SetSize(260, 45)
-    row:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -28 - (index - 1) * 48)
+    row:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -(index - 1) * 48)
 
     -- Appearance preview only: a full green texture, not a live health reading.
     -- BackdropTemplate supplies WoW's reusable background/border drawing methods.
     local healthPreview = CreateFrame("Frame", nil, row, "BackdropTemplate")
     healthPreview:SetSize(207, 43)
     healthPreview:SetPoint("LEFT", row, "LEFT", 0, 0)
+    healthPreview:EnableMouse(true)
+    healthPreview:RegisterForDrag("LeftButton")
+    healthPreview:SetScript("OnDragStart", startMoving)
+    healthPreview:SetScript("OnDragStop", stopMoving)
     healthPreview:SetBackdrop({
         bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
         tile = true,

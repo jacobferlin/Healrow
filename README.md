@@ -17,6 +17,10 @@ texture path; it is not listed as executable code in the TOC.
 The real spell icon comes from `C_Spell.GetSpellTexture(647)` and is not tinted.
 The custom frames, hover/pressed feedback, self-casting with another target selected,
 and dragging were confirmed in-game by the user.
+The permanent drag header has now been removed. Drag a health-bar area to move
+the shared panel outside combat; spell buttons retain their casting role.
+The user confirmed this interaction change works in-game. Entering combat during
+an active drag remains unverified.
 Self-casting with another target selected has been verified in Forever.
 Fixed party rows with secure unit watches and event-driven name updates are
 implemented. Solo display and self-casting have been verified; party roster changes

@@ -35,8 +35,9 @@ Startup creates five fixed rows: player, party1, party2, party3, party4. Each us
 SecureUnitButtonTemplate with a unit watch, and has a child SecureActionButtonTemplate
 healing button targeting the same token. Names refresh on roster/name/world events
 and OnShow. WoW owns row visibility; there is no combat-deferred roster rebuild.
-All rows share a draggable panel, with a separate handle and compact name column.
-Dragging starts only outside combat. Position is not saved across reloads.
+All rows share a draggable panel; health bars now serve as the drag area, with
+the permanent header removed (latest change unverified in-game). Drag starts are
+guarded outside combat. Position is not saved across reloads.
 
 ## Verified in Forever by the user
 
@@ -113,7 +114,7 @@ Current implementation in Startup.lua (user reviewed and requested commit):
 - Real spell icon still comes from C_Spell.GetSpellTexture(647), with the existing
   Blizzard icon mask scaled from 45px to43px. Icon art is not replaced by generated art.
 - Normal custom rim, darker pressed rim, additive hover rim; protected action
-  configuration, unit watches, name events, and drag handle unchanged.
+  configuration, unit watches, and name events unchanged.
 - No live health values/events, incoming healing, or five-button layout.
 
 The user approved the custom frames' in-game appearance and removed obsolete
@@ -122,10 +123,19 @@ Eight Busted tests and luac validation pass in Fedora. TGA dimensions, alpha, an
 transparent center verified during conversion. The PNG was decoded with system
 libpng and area-resampled with alpha weighting to WoW's power-of-two texture size;
 no runtime image dependency was added. The user also confirmed hover/press, self-casting with another target selected,
-and dragging still work, and requested committing this slice. Visual assets and
-code are ready to commit together; no push requested. Next proposed step: agree
-on one small follow-up behavior or visual slice before editing. Live health and
-five-button layout are not implemented. Party/combat behavior remains pending.
+and dragging still work. Custom-frame slice committed as `7f25bd9`; not pushed.
+
+The user verified the header-free drag slice and agreed to commit it: permanent drag header and
+28px row offset removed; panel height reduced to match its five 45px rows at48px
+spacing. Each healthPreview now receives left-drag events and moves the shared
+panel through startMoving/stopMoving callbacks. InCombatLockdown guards drag start;
+spell buttons have no drag handlers. Eight tests and syntax validation pass.
+User confirmed it still works and looks good after the agreed in-game checks.
+Entering combat mid-drag remains unverified. Next authorized step is one failing
+test for a pure current/max-health fill calculation; stop for user review before
+implementation. Live WoW health events and UI updates are separate later slices.
+Live health and five-button layout are not implemented. Party/combat behavior
+remains pending.
 
 When coding resumes, propose checking party behavior with the user when a party is available.
 Agree on the acceptance scenario before edits; diagnose any observed failure before
