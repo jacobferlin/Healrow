@@ -21,7 +21,7 @@ No addon manifest or in-game integration exists yet.
 
 ## Continuous integration
 
-GitHub Actions runs `lua5.4 tests/run.lua` on pushes and pull requests.
+GitHub Actions runs `lua5.4 tests/run.lua` on pushes to `main` and pull requests targeting `main`.
 The workflow is defined in `.github/workflows/tests.yml` and runs on a fresh
 Ubuntu runner with Lua 5.4 installed. Results appear in the repository's Actions tab.
 These checks exercise standalone Lua logic, not in-game addon behavior.
