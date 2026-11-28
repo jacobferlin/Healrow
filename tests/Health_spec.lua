@@ -16,4 +16,20 @@ describe("Health", function()
 
         assert.are.equal(0, fraction)
     end)
+
+    it("reads the requested unit's health instead of the player's health", function()
+        local Health = loadModule("Health")
+        local current = { player = 640, party2 = 150 }
+        local maximum = { player = 640, party2 = 600 }
+        local function unitHealth(unit)
+            return current[unit]
+        end
+        local function unitHealthMax(unit)
+            return maximum[unit]
+        end
+
+        local fraction = Health.readFraction("party2", unitHealth, unitHealthMax)
+
+        assert.are.equal(0.25, fraction)
+    end)
 end)

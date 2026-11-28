@@ -149,6 +149,16 @@ has been made. Next proposed behavior: read current and maximum health through
 injected functions for a supplied unit token, then use the reviewed fraction
 calculation. Agree on its test before implementation; do not add speculative
 clamping cases without a concrete need.
+Zero-maximum behavior committed as `cf5a627`. Added the next uncommitted test:
+Health.readFraction("party2", unitHealth, unitHealthMax) must use party2's150/600
+health (0.25), not the player's640/640. Injected functions look up values by unit
+in fixture tables. Demonstrated red: ten successes, one error because readFraction
+does not exist. User approved the test. Implemented readFraction by passing the
+unit token to both injected readers and delegating to Health.fraction. Eleven
+tests and syntax validation pass; no refactoring needed. User approved the green
+implementation; committing this slice. No WoW UI changes. Next proposed step:
+load Health via the TOC and connect the bar to current health at startup/on-show,
+with agreed in-game verification. Event-driven updates should be a separate slice.
 Live health and five-button layout are not implemented. Party/combat behavior
 remains pending.
 

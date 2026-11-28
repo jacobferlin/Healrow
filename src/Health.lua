@@ -13,4 +13,13 @@ function Health.fraction(current, maximum)
     return current / maximum
 end
 
+--- Read a unit's current fill through injected health APIs; does not modify UI.
+--- @param unit string WoW unit token, such as "player" or "party2".
+--- @param unitHealth function WoW UnitHealth or a test fake, accepting the token.
+--- @param unitHealthMax function WoW UnitHealthMax or a test fake, accepting the token.
+--- @return number fraction Uses the same input contract as Health.fraction.
+function Health.readFraction(unit, unitHealth, unitHealthMax)
+    return Health.fraction(unitHealth(unit), unitHealthMax(unit))
+end
+
 addon.Health = Health
