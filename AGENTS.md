@@ -32,3 +32,11 @@ Keep `src/` flat until the code warrants more structure. Extract modules for cle
 responsibilities, not merely to introduce layers or wrap existing calls.
 Test meaningful behavior; verify assembled UI and protected actions in-game rather
 than adding tests that only mirror trivial wiring or visual implementation details.
+
+## Documentation
+
+Document functions concisely: purpose, non-obvious inputs and return values,
+side effects, injected WoW dependencies, and combat restrictions where relevant.
+Explain WoW-specific assumptions and design decisions near the code or in README.md.
+Prefer useful contracts and rationale over comments that repeat each statement.
+Keep documentation clear about implemented behavior versus planned or unverified behavior.

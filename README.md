@@ -2,8 +2,10 @@
 
 Visible healing spell buttons beside each party member.
 
-First iteration: while solo and out of combat, display your name and a Holy Light
-button targeting yourself. Party support and settings follow later.
+The solo prototype displays your full character name and a Holy Light button.
+Self-casting with another target selected has been verified in Forever.
+Reload-based party rows are implemented but have only been checked solo;
+automatic roster handling is the next step.
 
 ## Development
 
@@ -34,7 +36,8 @@ The existing **Test Healrow** task also uses the same launcher.
 
 The first test checks that a spell action configuration preserves the supplied
 spell ID and targets the player. Its spell ID is a fixture, not a verified
-Forever Holy Light ID. No addon manifest or in-game integration exists yet.
+Forever Holy Light ID. The startup prototype uses spell ID 647, confirmed on the
+development paladin. `Healrow.toc` targets Forever interface 16001.
 
 ## Continuous integration
 
@@ -42,3 +45,36 @@ GitHub Actions runs `busted` on pushes to `main` and pull requests targeting `ma
 The workflow in `.github/workflows/tests.yml` installs Lua 5.4 and Busted 2.2.0
 on a fresh Ubuntu runner. Results appear in the repository's Actions tab.
 These checks exercise standalone Lua logic, not in-game addon behavior.
+
+## Planned automatic party rows
+
+Create five rows outside combat, assigned permanently to `player` and
+`party1` through `party4`. A token identifies a roster slot, not a particular
+character; WoW may reassign its occupant when the roster changes.
+
+Register a secure unit watch on each row so WoW controls whether the whole row
+and its child healing buttons are visible, including during combat. Each button
+must target the same token as its row. Refresh name text separately on roster/name
+events and when a row becomes visible, using `GetUnitName(unit, true)` for Forever's
+full names. Configuration changes to protected buttons still require being out of combat.
+
+```mermaid
+flowchart TD
+    A[Create row outside combat] --> B[Assign fixed unit token]
+    B --> C[Configure healing buttons for that token]
+    B --> D[Register secure unit watch]
+    D --> E{Unit exists?}
+    E -->|Yes| F[WoW shows row and children]
+    E -->|No| G[WoW hides row and children]
+    H[Roster/name event or row shown] --> I[Refresh name for the same token]
+```
+
+This design is planned, not yet verified on Forever. The current count-based startup
+will be replaced in small reviewed steps. A combat-deferred roster rebuild is not
+the intended solution for normal joins/leaves.
+
+Reference implementations: [oUF unit watching](https://github.com/oUF-wow/oUF/blob/master/ouf.lua),
+[Cell secure party headers](https://github.com/enderneko/Cell/blob/master/RaidFrames/Groups/PartyFrame.lua),
+and [oUF name updates](https://github.com/oUF-wow/oUF/blob/master/elements/tags.lua).
+These illustrate secure visibility and separate display updates; Healrow does not
+need to adopt either framework as a dependency.
