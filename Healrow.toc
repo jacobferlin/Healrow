@@ -5,4 +5,5 @@
 
 src/ActionConfiguration.lua
 src/SpellButton.lua
+src/PartyUnits.lua
 src/Startup.lua
