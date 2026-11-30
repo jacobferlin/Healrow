@@ -1,6 +1,29 @@
 # Healrow session handoff
 
-Updated: 2026-11-28. Read AGENTS.md for collaboration rules and README.md for setup/design.
+Updated: 2026-11-30. Read AGENTS.md for collaboration rules and README.md for setup/design.
+
+## Current planning checkpoint
+
+Session began on clean main aligned with origin/main at f28bf72
+(maximum-health event refresh). Working directly on main.
+User selected shared button count and spell assignments across every row, spells
+first with macros deferred, and per-character persistence across reloads.
+User selected 1–5 buttons and always-available drop-to-replace editing outside combat.
+User selected `/healrow buttons N`, three empty slots initially, and clearing removed
+assignments when reducing the count. Added tests/ButtonSettings_spec.lua: defaults()
+must return { count = 3, spells = {} }. Demonstrated red in Fedora: 13 successes,
+one error because src/ButtonSettings.lua did not exist. User approved the test.
+Implemented src/ButtonSettings.lua with defaults() returning a fresh defaults table.
+All 14 tests and module syntax validation pass in Fedora. No refactoring needed.
+User approved the green implementation; committing this passing slice. Module is not loaded by
+the TOC or connected to UI/persistence yet. Empty slots are
+represented by absent entries in spells; count independently controls visible slots.
+No implementation is authorized past the required test/review checkpoints. Verify Forever's spell
+cursor APIs before implementing drag/drop; macro APIs can wait until macros are scoped.
+Next proposed behavior for discussion: increasing count from three to five preserves
+existing spell assignments and leaves new slots empty. Agree on the test, demonstrate
+red, and pause for user review before implementing. Shrinking/clearing is a later slice.
+Party/combat verification and world/roster health refresh remain open alternatives.
 
 ## Goal and scope
 
