@@ -15,14 +15,24 @@ must return { count = 3, spells = {} }. Demonstrated red in Fedora: 13 successes
 one error because src/ButtonSettings.lua did not exist. User approved the test.
 Implemented src/ButtonSettings.lua with defaults() returning a fresh defaults table.
 All 14 tests and module syntax validation pass in Fedora. No refactoring needed.
-User approved the green implementation; committing this passing slice. Module is not loaded by
+User approved the green implementation; committed as 509c170 (not pushed). Module is not loaded by
 the TOC or connected to UI/persistence yet. Empty slots are
 represented by absent entries in spells; count independently controls visible slots.
 No implementation is authorized past the required test/review checkpoints. Verify Forever's spell
 cursor APIs before implementing drag/drop; macro APIs can wait until macros are scoped.
-Next proposed behavior for discussion: increasing count from three to five preserves
-existing spell assignments and leaves new slots empty. Agree on the test, demonstrate
-red, and pause for user review before implementing. Shrinking/clearing is a later slice.
+User approved testing count increase. Added an uncommitted test: setCount(settings, 5)
+changes count from three to five in place, preserving fixture spell IDs in slots one
+and three, with slots two/four/five empty. Red verified in Fedora: 14 successes,
+one error because setCount did not exist. User approved the red test. Implemented
+setCount as settings.count = count, leaving assignments untouched. All 15 tests and
+module syntax validation pass in Fedora; no refactoring needed. User discussed pure
+versus mutable settings and explicitly chose to retain the original in-place update.
+This passing slice is approved for commit. UI changes will need explicit application
+at the WoW boundary; mutating settings alone does not update buttons.
+Next proposed behavior: shrinking from five to three clears assignments in slots four
+and five while preserving slots one through three. Agree on the test and demonstrate
+red before implementing. Invalid counts remain a later slice.
+No TOC, UI, or persistence changes yet.
 Party/combat verification and world/roster health refresh remain open alternatives.
 
 ## Goal and scope
