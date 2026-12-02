@@ -36,12 +36,18 @@ count changes correctly but removed assignments remain. User approved the red te
 Implemented a numeric loop from count + 1 through the previous count, removing each
 assignment with nil before updating count. All 16 tests and module syntax validation
 pass in Fedora; no refactoring needed. User approved the green implementation and
-requested commit and continuation; committing the shrinking slice.
-Next proposed behavior: reject counts outside 1–5 without modifying settings.
-Rejection versus clamping and the function's error/result contract need agreement
-before adding the next test. Recommend rejection with an explicit result so the
-slash-command boundary can display a useful message. Fractional/non-numeric inputs
-also need validation, one reviewed behavior at a time.
+requested commit and continuation; shrinking slice committed as 33c5ad1, not pushed.
+User agreed to reject invalid counts without modifying settings rather than clamp.
+Added an uncommitted zero-count test: settings and assignments remain unchanged,
+and setCount returns false. Demonstrated red in Fedora: 16 successes, one failure;
+previous implementation set count to zero and erased assignments. User approved
+the red test. Implemented an early count < 1 guard returning false before mutation.
+All 17 tests and module syntax validation pass in Fedora; no refactoring needed.
+User approved the green implementation; committing the minimum-count guard.
+Next proposed test for agreement: count six returns false without changing settings.
+No UI/TOC/persistence changes.
+Above-five, fractional/non-numeric inputs and success-result behavior remain to be
+covered, one reviewed behavior at a time. Main is three commits ahead of origin/main.
 No TOC, UI, or persistence changes yet.
 Party/combat verification and world/roster health refresh remain open alternatives.
 

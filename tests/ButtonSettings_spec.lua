@@ -9,6 +9,19 @@ describe("ButtonSettings", function()
         assert.are.same({ count = 3, spells = {} }, settings)
     end)
 
+    it("rejects zero slots without changing settings", function()
+        local ButtonSettings = loadModule("ButtonSettings")
+        local settings = { count = 3, spells = { [1] = 12345, [3] = 67890 } }
+
+        local accepted = ButtonSettings.setCount(settings, 0)
+
+        assert.are.same({
+            count = 3,
+            spells = { [1] = 12345, [3] = 67890 },
+        }, settings)
+        assert.is_false(accepted)
+    end)
+
     it("clears removed assignments when reducing from five to three slots", function()
         local ButtonSettings = loadModule("ButtonSettings")
         local settings = {

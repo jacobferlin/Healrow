@@ -9,8 +9,12 @@ function ButtonSettings.defaults()
 end
 
 --- Update the visible slot count in place, clearing assignments in removed slots.
---- Assumes valid counts; input validation is not implemented yet.
+--- Return false without changes for counts below one; other validation is pending.
 function ButtonSettings.setCount(settings, count)
+    if count < 1 then
+        return false
+    end
+
     for slot = count + 1, settings.count do
         settings.spells[slot] = nil
     end
