@@ -1,6 +1,6 @@
 # Healrow session handoff
 
-Updated: 2026-11-30. Read AGENTS.md for collaboration rules and README.md for setup/design.
+Updated: 2026-12-02. Read AGENTS.md for collaboration rules and README.md for setup/design.
 
 ## Current planning checkpoint
 
@@ -27,11 +27,21 @@ one error because setCount did not exist. User approved the red test. Implemente
 setCount as settings.count = count, leaving assignments untouched. All 15 tests and
 module syntax validation pass in Fedora; no refactoring needed. User discussed pure
 versus mutable settings and explicitly chose to retain the original in-place update.
-This passing slice is approved for commit. UI changes will need explicit application
+Count-increase slice committed as 794d2bb (not pushed). UI changes will need explicit application
 at the WoW boundary; mutating settings alone does not update buttons.
-Next proposed behavior: shrinking from five to three clears assignments in slots four
-and five while preserving slots one through three. Agree on the test and demonstrate
-red before implementing. Invalid counts remain a later slice.
+User approved adding the shrinking test. Uncommitted test now reduces five slots to
+three, expecting assignments in four/five removed and assignments in one/three
+preserved (slot two is empty). Demonstrated red in Fedora: 15 successes, one failure;
+count changes correctly but removed assignments remain. User approved the red test.
+Implemented a numeric loop from count + 1 through the previous count, removing each
+assignment with nil before updating count. All 16 tests and module syntax validation
+pass in Fedora; no refactoring needed. User approved the green implementation and
+requested commit and continuation; committing the shrinking slice.
+Next proposed behavior: reject counts outside 1–5 without modifying settings.
+Rejection versus clamping and the function's error/result contract need agreement
+before adding the next test. Recommend rejection with an explicit result so the
+slash-command boundary can display a useful message. Fractional/non-numeric inputs
+also need validation, one reviewed behavior at a time.
 No TOC, UI, or persistence changes yet.
 Party/combat verification and world/roster health refresh remain open alternatives.
 
