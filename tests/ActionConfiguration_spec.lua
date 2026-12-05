@@ -1,6 +1,19 @@
 local loadModule = dofile("tests/support/loadModule.lua")
 
 describe("ActionConfiguration", function()
+    it("keeps an assigned spell in its slot and targets the row's unit", function()
+        local ActionConfiguration = loadModule("ActionConfiguration")
+        local settings = { count = 3, spells = { [2] = 12345 } }
+
+        local actions = ActionConfiguration.forSettings(settings, "party2")
+
+        assert.are.same({
+            { unit = "party2" },
+            { type = "spell", spell = 12345, unit = "party2" },
+            { unit = "party2" },
+        }, actions)
+    end)
+
     it("builds three empty actions for a row with default settings", function()
         local ActionConfiguration = loadModule("ActionConfiguration")
         local ButtonSettings = loadModule("ButtonSettings")

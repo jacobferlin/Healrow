@@ -2,12 +2,17 @@ local _, addon = ...
 
 local ActionConfiguration = {}
 
---- Build empty action slots for a row's unit without calling WoW.
---- settings.count determines the number of slots; spell assignments are not applied yet.
+--- Build one action per configured slot for a row's unit without calling WoW.
+--- settings.spells maps slot numbers to spell IDs; unassigned slots have only a unit.
 function ActionConfiguration.forSettings(settings, unit)
     local actions = {}
     for slot = 1, settings.count do
-        actions[slot] = { unit = unit }
+        local spellId = settings.spells[slot]
+        if spellId ~= nil then
+            actions[slot] = ActionConfiguration.forSpell(spellId, unit)
+        else
+            actions[slot] = { unit = unit }
+        end
     end
     return actions
 end
