@@ -4,27 +4,30 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 
 ## Current checkpoint
 
-Working directly on main; no push requested.
-Latest approved slice: combat count commands do not request layout updates.
-Previous commit: `186623f` (Verify invalid count commands skip layout updates).
-Commands.handle accepts optional fifth argument applyLayout(settings), invoked
-only after setCount accepts the count. Accepted-command ordering and invalid-count
-callback suppression are reviewed and committed.
+Working directly on main, twenty-two commits ahead of origin/main; no push requested.
+Latest commit: `0a0c6d2` (Verify combat count commands skip layout updates).
+Accepted callback ordering and invalid/combat callback suppression are reviewed
+and committed. All 32 tests pass.
 
-User approved adding and reviewed the passing combat callback regression test in
-tests/Commands_spec.lua sends a valid "buttons 4" command with inCombatLockdown
-returning true and a callback that flips a boolean. It asserts rejection and no
-layout callback. All 32 tests pass in Fedora. Behavior already existed: no red
-result, production change, or refactoring needed. Committing this approved test.
-Next proposed step: connect Startup's layout callback, reusing existing rows and
-buttons, applying accepted count changes outside combat. Discuss implementation
-and in-game growth/shrink/combat checks before integration.
+User authorized live layout integration. Uncommitted Startup changes:
+- Each createRow retains a slots table and returns an updateSlots closure.
+- Startup stores these closures; applyLayout resizes the panel and updates all rows.
+- Each row reuses retained buttons, creating additional slots only when needed.
+- Visible slots refresh secure attributes/icons; removed slots clear attributes
+  and hide. Restored slots refresh from settings, so cleared spells do not return.
+- Slash command passes applyLayout and no longer says reload is required.
+No new files or dependencies. All 32 tests and Startup syntax validation pass in
+Fedora; git diff whitespace check passes. README updated. No wiring-only tests.
+User confirmed all requested live-resizing checks work: growth/shrink/regrowth,
+empty clicks, health/name display, dragging, invalid input rejection, combat rejection
+without warnings, commands after combat, and count persistence after reload.
+Committing this reviewed integration. User requested per-character panel position
+persistence next because resetting to center after reload is irritating.
+Assigned-spell clearing/reuse and party behavior remain unverified unless separately
+checked; empty solo slots cannot establish those behaviors.
 
-Startup integration (`e0e4f52`) creates rows after saved settings load, with 43px
-buttons, 10px health-to-button gap, and 5px between buttons. Row/panel widths follow
-saved count. User verified counts, empty clicks without casting/errors, health/name
-display, health-bar dragging, and changed count after reload. Current commands
-still require reload to apply the layout; Startup does not pass applyLayout yet.
+Startup-only layout was verified before this change: saved counts, empty slots,
+health/name display, dragging, and changed count after reload all worked.
 
 Spell editing is not implemented. Former hardcoded Holy Light is only available
 if assigned in saved settings. Assigned-spell casting in the new UI and party
@@ -48,7 +51,7 @@ ButtonSettings defaults/count mutation and Commands parsing/combat guard are
 implemented and reviewed. TOC loads both before Startup. Startup initializes
 character settings on ADDON_LOADED, registers the slash command, and prints success, combat
 rejection, or usage feedback. User verified valid/invalid commands, combat
-rejection, and existing casting/dragging in-game. Counts now determine visible slots at startup; commands require reload. Reload persistence is verified; character isolation remains unverified.
+rejection, and existing casting/dragging in-game. Counts determine startup slots; immediate command layout updates await in-game verification. Reload persistence is verified; character isolation remains unverified.
 Standalone Lua tests will not prove saving/reloading or
 isolation between characters; those require in-game checks.
 

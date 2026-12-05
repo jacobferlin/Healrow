@@ -62,8 +62,10 @@ Live health bars and configurable startup slots are implemented and verified in 
 
 `/healrow buttons N` accepts whole numbers from 1–10 outside combat. Settings
 default to three empty spell slots. Startup creates the saved number of slots on
-every row. Count commands require a reload to update the visible layout in this
-slice; live resizing is not implemented.
+every row. Accepted count commands now update visible slots immediately outside
+combat, reusing existing buttons and hiding/clearing removed slots. Live resizing,
+reload persistence, and invalid/combat rejection were verified in Forever. Invalid/combat commands do not
+request layout changes.
 `Healrow.toc` declares `HealrowCharacterSettings` as SavedVariablesPerCharacter.
 Startup waits for Healrow's `ADDON_LOADED`, then uses ButtonSettings.load to retain
 the restored table or create defaults. The command handler mutates that same table;

@@ -2,22 +2,6 @@ local addonName, addon = ...
 
 local settings
 
-SLASH_HEALROW1 = "/healrow"
---- WoW supplies command text; this boundary supplies settings and real WoW dependencies.
---- Commands reject combat changes before modifying settings or protected UI.
-SlashCmdList["HEALROW"] = function(message)
-    local accepted = addon.Commands.handle(message, settings,
-        addon.ButtonSettings.setCount, InCombatLockdown)
-
-    if accepted then
-        print("Healrow: button count set to " .. settings.count .. ". Reload to apply the layout.")
-    elseif InCombatLockdown() then
-        print("Healrow: button count cannot be changed during combat.")
-    else
-        print("Healrow: use /healrow buttons N, where N is a whole number from 1 to 10.")
-    end
-end
-
 -- All rows share this anchor so dragging preserves their spacing.
 -- Position persistence is intentionally deferred; reload starts at the default anchor.
 local panel = CreateFrame("Frame", nil, UIParent)
@@ -66,6 +50,7 @@ end
 
 --- Build a fixed-unit row and its configured spell slots after settings load, outside combat.
 --- WoW owns visibility; row event callbacks refresh names/health, never protected attributes.
+--- Return an updateSlots(settings) closure for later out-of-combat layout changes.
 local function createRow(unit, index)
     local row = CreateFrame("Button", nil, panel, "SecureUnitButtonTemplate")
     row:EnableMouse(false)
@@ -142,43 +127,88 @@ local function createRow(unit, index)
     refreshName()
     refreshHealth()
 
-    local actions = addon.ActionConfiguration.forSettings(settings, unit)
-    for slot, action in ipairs(actions) do
-        local button = addon.SpellButton.create(row, CreateFrame)
-        addon.SpellButton.configure(button, action)
+    -- Retain allocated buttons so shrinking/growing never duplicates secure frames.
+    local slots = {}
+    --- Apply current assignments and slot visibility; caller must be outside combat.
+    local function updateSlots(updatedSettings)
+        row:SetWidth(212 + 48 * updatedSettings.count)
+        local actions = addon.ActionConfiguration.forSettings(updatedSettings, unit)
+        for slot, action in ipairs(actions) do
+            if slots[slot] == nil then
+                local button = addon.SpellButton.create(row, CreateFrame)
+                button:SetSize(43, 43)
+                button:SetPoint("LEFT", row, "LEFT", 217 + (slot - 1) * 48, 0)
 
-        button:SetSize(43, 43)
-        button:SetPoint("LEFT", row, "LEFT", 217 + (slot - 1) * 48, 0)
+                -- Resolve artwork from the same spell ID used by the secure action.
+                local icon = button:CreateTexture(nil, "BACKGROUND")
+                icon:SetAllPoints(button)
+                -- The mask includes padding: use its native atlas size, not the icon's size,
+                -- so the visible cutout fills the rim rather than shrinking the spell artwork.
+                local iconMask = button:CreateMaskTexture()
+                iconMask:SetAtlas("UI-HUD-ActionBar-IconFrame-Mask", true)
+                iconMask:SetPoint("CENTER", icon, "CENTER", 0, 0)
+                iconMask:SetSize(iconMask:GetWidth() * 43 / 45, iconMask:GetHeight() * 43 / 45)
+                icon:AddMaskTexture(iconMask)
 
-        -- Resolve artwork from the same spell ID used by the secure action.
-        local icon = button:CreateTexture(nil, "BACKGROUND")
-        icon:SetAllPoints(button)
-        if action.spell ~= nil then
-            icon:SetTexture(C_Spell.GetSpellTexture(action.spell))
-        else
-            icon:SetTexture("Interface\\Buttons\\WHITE8X8")
-            icon:SetVertexColor(0.06, 0.05, 0.04, 1)
+                -- Custom rim shares height, material, and corner proportions with the bar.
+                -- Keep separate feedback textures so the secure button still responds visually.
+                button:SetNormalTexture(frameTexture)
+                button:SetPushedTexture(frameTexture)
+                button:SetHighlightTexture(frameTexture, "ADD")
+                button:GetPushedTexture():SetVertexColor(0.65, 0.65, 0.65, 1)
+                button:GetHighlightTexture():SetAlpha(0.25)
+                slots[slot] = { button = button, icon = icon }
+            end
+
+            local entry = slots[slot]
+            addon.SpellButton.configure(entry.button, action)
+            if action.spell ~= nil then
+                entry.icon:SetTexture(C_Spell.GetSpellTexture(action.spell))
+                entry.icon:SetVertexColor(1, 1, 1, 1)
+            else
+                entry.icon:SetTexture("Interface\\Buttons\\WHITE8X8")
+                entry.icon:SetVertexColor(0.06, 0.05, 0.04, 1)
+            end
+            entry.button:Show()
         end
-
-        -- The mask includes padding: use its native atlas size, not the icon's size,
-        -- so the visible cutout fills the rim rather than shrinking the spell artwork.
-        local iconMask = button:CreateMaskTexture()
-        iconMask:SetAtlas("UI-HUD-ActionBar-IconFrame-Mask", true)
-        iconMask:SetPoint("CENTER", icon, "CENTER", 0, 0)
-        iconMask:SetSize(iconMask:GetWidth() * 43 / 45, iconMask:GetHeight() * 43 / 45)
-        icon:AddMaskTexture(iconMask)
-
-        -- Custom rim shares height, material, and corner proportions with the bar.
-        -- Keep separate feedback textures so the secure button still responds visually.
-        button:SetNormalTexture(frameTexture)
-        button:SetPushedTexture(frameTexture)
-        button:SetHighlightTexture(frameTexture, "ADD")
-        button:GetPushedTexture():SetVertexColor(0.65, 0.65, 0.65, 1)
-        button:GetHighlightTexture():SetAlpha(0.25)
+        for slot = updatedSettings.count + 1, #slots do
+            -- Removed assignments must not survive on a retained secure button.
+            addon.SpellButton.configure(slots[slot].button, { unit = unit })
+            slots[slot].button:Hide()
+        end
     end
+    updateSlots(settings)
 
     -- Register last: the watch may immediately show or hide the whole row.
     addon.PartyRow.watchUnit(row, unit, RegisterUnitWatch)
+    return updateSlots
+end
+
+local rowUpdaters = {}
+
+--- Resize existing rows after an accepted command, outside combat only.
+--- Reuses buttons and refreshes secure attributes from the updated settings.
+local function applyLayout(updatedSettings)
+    panel:SetWidth(212 + 48 * updatedSettings.count)
+    for _, updateSlots in ipairs(rowUpdaters) do
+        updateSlots(updatedSettings)
+    end
+end
+
+SLASH_HEALROW1 = "/healrow"
+--- WoW supplies command text; this boundary supplies settings and real WoW dependencies.
+--- Commands reject combat changes before modifying settings or protected UI.
+SlashCmdList["HEALROW"] = function(message)
+    local accepted = addon.Commands.handle(message, settings,
+        addon.ButtonSettings.setCount, InCombatLockdown, applyLayout)
+
+    if accepted then
+        print("Healrow: button count set to " .. settings.count .. ".")
+    elseif InCombatLockdown() then
+        print("Healrow: button count cannot be changed during combat.")
+    else
+        print("Healrow: use /healrow buttons N, where N is a whole number from 1 to 10.")
+    end
 end
 
 -- Saved variables are available after this addon's ADDON_LOADED event.
@@ -197,7 +227,7 @@ settingsLoader:SetScript("OnEvent", function(self, event, loadedAddonName)
     -- Allocate rows once; unit watches handle occupancy without rebuilding frames.
     local units = { "player", "party1", "party2", "party3", "party4" }
     for index, unit in ipairs(units) do
-        createRow(unit, index)
+        rowUpdaters[index] = createRow(unit, index)
     end
     self:UnregisterEvent("ADDON_LOADED")
 end)
