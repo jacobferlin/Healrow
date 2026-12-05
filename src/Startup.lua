@@ -1,5 +1,24 @@
 local _, addon = ...
 
+-- In-memory character settings; persistence and applying the layout are separate steps.
+local settings = addon.ButtonSettings.defaults()
+
+SLASH_HEALROW1 = "/healrow"
+--- WoW supplies command text; this boundary supplies settings and real WoW dependencies.
+--- Commands reject combat changes before modifying settings or protected UI.
+SlashCmdList["HEALROW"] = function(message)
+    local accepted = addon.Commands.handle(message, settings,
+        addon.ButtonSettings.setCount, InCombatLockdown)
+
+    if accepted then
+        print("Healrow: button count set to " .. settings.count .. ".")
+    elseif InCombatLockdown() then
+        print("Healrow: button count cannot be changed during combat.")
+    else
+        print("Healrow: use /healrow buttons N, where N is a whole number from 1 to 10.")
+    end
+end
+
 -- All rows share this anchor so dragging preserves their spacing.
 -- Position persistence is intentionally deferred; reload starts at the default anchor.
 local panel = CreateFrame("Frame", nil, UIParent)

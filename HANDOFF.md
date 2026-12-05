@@ -60,8 +60,20 @@ Commands.handle with required fourth argument inCombatLockdown. Existing noncomb
 tests explicitly pass a false-returning function. All 24 tests and Commands module
 syntax validation pass in Fedora. No additional refactoring needed. User approved
 the implementation after discussing the callback wiring and requested continuation.
-Committing the combat guard, then adding the agreed WoW registration/feedback slice.
-In-game combat remains unverified.
+Combat guard committed as 297476b (not pushed); main is eleven commits ahead.
+Reviewed integration: TOC loads ButtonSettings and Commands before Startup.
+Startup creates local defaults, registers SLASH_HEALROW1 and SlashCmdList.HEALROW,
+passes real InCombatLockdown, and prints success, combat rejection, or usage feedback.
+All 24 tests and syntax checks for Startup/Commands/ButtonSettings pass in Fedora.
+No redundant registration-call test added. Registration follows Blizzard's UI source:
+https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommandsRegistry.lua
+User verified all four in-game checks: valid-command success feedback, invalid-command
+usage guidance, combat command rejection, and existing casting/dragging still working.
+Committing this reviewed integration. Counts currently affect only in-memory settings,
+not visible buttons; reload resets defaults. No persistence or layout changes.
+Next proposed step for discussion: per-character persistence, starting with retaining
+existing settings rather than replacing them with defaults. Agree on the first test
+before implementation and preserve the red/green review checkpoints.
 WoW slash-command registration, feedback, and combat policy are separate slices.
 After this slice: slash-command integration, character
 persistence, and visible slots, with each test/implementation reviewed separately.
