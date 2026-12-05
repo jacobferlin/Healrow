@@ -4,8 +4,9 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 
 ## Current checkpoint
 
-Working directly on main, fourteen commits ahead of origin/main; no push requested.
-Latest committed slice: Load default button settings for a new character.
+Working directly on main; no push requested.
+Latest reviewed slice: per-character settings persistence integration, ready to commit.
+Previous committed slice: Load default button settings for a new character.
 Previous slice: `b7ff2b2` (Retain existing character button settings when loading).
 User approved the passing existing-settings implementation. It returns the supplied
 table unchanged; all 25 tests and module syntax validation passed before commit.
@@ -18,9 +19,19 @@ Implemented an explicit saved == nil guard returning ButtonSettings.defaults();
 existing settings still return unchanged. Updated the function contract comment.
 All 26 tests and module syntax validation pass in Fedora; no refactoring needed.
 User approved the green implementation; this passing slice is committed.
-Next proposed step: discuss the TOC saved-variable declaration
-and startup lifecycle integration, with in-game reload/character-isolation checks.
-WoW persistence integration remains a subsequent slice; Startup is unchanged.
+User authorized continuing with WoW persistence integration:
+TOC declares SavedVariablesPerCharacter: HealrowCharacterSettings; Startup waits
+for its own ADDON_LOADED, assigns ButtonSettings.load's result to the global and
+the command's local settings reference, then unregisters the listener. No new files
+or wiring-only tests. All 26 existing tests and Startup/ButtonSettings syntax checks
+pass in Fedora. README documents the lifecycle and manual verification.
+User reports the in-game check works, except character isolation could not be
+tested because they have only one character. Reload persistence is verified;
+character isolation remains unverified. Do not request a second-character check
+until one is available. Committing the reviewed integration.
+Next proposed step for discussion: apply the shared button count to visible rows,
+with empty slots and out-of-combat layout updates. Agree on the first behavior
+and review its test before implementation; this layout work has not started.
 
 ## Agreed settings scope
 
@@ -32,12 +43,12 @@ the WoW boundary. User declined an explicit acceptance-of-ten test; do not add i
 Keep whole-number rejection in its own if-statement with the remainder comment.
 
 ButtonSettings defaults/count mutation and Commands parsing/combat guard are
-implemented and reviewed. TOC loads both before Startup. Startup creates local
-in-memory defaults, registers the slash command, and prints success, combat
+implemented and reviewed. TOC loads both before Startup. Startup initializes
+character settings on ADDON_LOADED, registers the slash command, and prints success, combat
 rejection, or usage feedback. User verified valid/invalid commands, combat
 rejection, and existing casting/dragging in-game. Counts do not yet change visible
-buttons; reload resets defaults. No saved-variable declaration or persistence
-lifecycle is implemented. Standalone Lua tests will not prove saving/reloading or
+buttons. Reload persistence is verified; character isolation remains unverified.
+Standalone Lua tests will not prove saving/reloading or
 isolation between characters; those require in-game checks.
 
 ## Implemented UI and verified behavior

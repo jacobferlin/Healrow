@@ -56,6 +56,24 @@ Live health bars and the five-button layout are not yet implemented.
 
 ## Development
 
+### Character settings
+
+`/healrow buttons N` accepts whole numbers from 1–10 outside combat. Settings
+default to three empty spell slots. Counts do not yet change the visible layout.
+`Healrow.toc` declares `HealrowCharacterSettings` as SavedVariablesPerCharacter.
+Startup waits for Healrow's `ADDON_LOADED`, then uses ButtonSettings.load to retain
+the restored table or create defaults. The command handler mutates that same table;
+WoW handles storage on reload/logout. No explicit save function is needed.
+Reload persistence was verified in Forever. Isolation between characters remains
+unverified because the user currently has only one character.
+
+To check persistence, set `/healrow buttons 4`, reload, then inspect
+`/dump HealrowCharacterSettings.count` (expected 4). On a second character with no
+prior saved settings, expect 3; set it to 5, then return to the first character
+and confirm its count is still 4. Also check casting/dragging and Lua errors.
+
+### Test tooling
+
 Tests use Busted 2.2.0 with Lua 5.4 in the `fedora` container.
 This does not establish compatibility with WoW's embedded Lua runtime.
 Busted is development tooling and will not ship with the addon.

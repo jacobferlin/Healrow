@@ -2,6 +2,7 @@
 ## Title: Healrow
 ## Notes: Visible healing spell buttons for your party.
 ## Version: 0.1.0-dev
+## SavedVariablesPerCharacter: HealrowCharacterSettings
 
 src/ActionConfiguration.lua
 src/SpellButton.lua

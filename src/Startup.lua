@@ -1,7 +1,20 @@
-local _, addon = ...
+local addonName, addon = ...
 
--- In-memory character settings; persistence and applying the layout are separate steps.
-local settings = addon.ButtonSettings.defaults()
+local settings
+
+-- Saved variables are available after this addon's ADDON_LOADED event.
+-- Keep the command's local reference and WoW's saved global on the same table.
+local settingsLoader = CreateFrame("Frame")
+settingsLoader:RegisterEvent("ADDON_LOADED")
+settingsLoader:SetScript("OnEvent", function(self, event, loadedAddonName)
+    if loadedAddonName ~= addonName then
+        return
+    end
+
+    HealrowCharacterSettings = addon.ButtonSettings.load(HealrowCharacterSettings)
+    settings = HealrowCharacterSettings
+    self:UnregisterEvent("ADDON_LOADED")
+end)
 
 SLASH_HEALROW1 = "/healrow"
 --- WoW supplies command text; this boundary supplies settings and real WoW dependencies.
