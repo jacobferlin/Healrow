@@ -4,8 +4,8 @@ Updated: 2026-12-05. Read AGENTS.md for collaboration rules and README.md for se
 
 ## Current planning checkpoint
 
-Working directly on main, seven commits ahead of origin/main; no push requested.
-Latest committed slice: 3127a25 (reject non-numeric spell slot counts). Defaults,
+Working directly on main, eight commits ahead of origin/main; no push requested.
+Latest committed slice: 0b411f5 (report successful spell slot count changes). Defaults,
 increasing, shrinking/clearing, and numeric range validation are reviewed and
 committed. All 19 tests passed at that checkpoint. ButtonSettings is not loaded
 by the TOC or connected to UI/persistence; in-game behavior is unchanged.
@@ -30,10 +30,20 @@ uncommitted test: setCount(defaults, 4) returns true. Red verified in Fedora:
 20 successes, one failure (actual nil versus expected true). User approved the red
 test. Added return true after settings.count is updated and documented the result.
 All 21 tests and module syntax validation pass in Fedora; no refactoring needed.
-User approved the green implementation; committing the success-result slice.
-In-game behavior is unchanged. Next proposed behavior for agreement: parse
-`buttons 4` into a numeric count at the command boundary, then apply through the
-reviewed settings function. Review one test at a time; no command implementation yet.
+User approved the green implementation; success-result slice committed as 0b411f5.
+In-game behavior is unchanged. User agreed to the command-text test. Added
+tests/Commands_spec.lua: Commands.handle("buttons 4", settings, ButtonSettings.setCount)
+must update settings.count to four. The settings function is passed as a small
+function port, using the real reviewed implementation in the test. Red verified
+in Fedora: 21 successes, one error because src/Commands.lua does not exist.
+User approved the red test. Implemented Commands.handle with an anchored Lua
+pattern extracting the count text, tonumber conversion, and the injected updater.
+All 22 tests and Commands module syntax validation pass in Fedora; no refactoring
+needed. User approved the green implementation; committing the command handler.
+Neither module is connected through the TOC/UI. Next proposed test for agreement:
+"buttons invalid" returns false and leaves settings/assignments unchanged. This
+should already pass through tonumber returning nil and setCount rejecting it.
+WoW slash-command registration, feedback, and combat policy are separate slices.
 After this slice: slash-command integration, character
 persistence, and visible slots, with each test/implementation reviewed separately.
 
