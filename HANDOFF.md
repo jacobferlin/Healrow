@@ -4,8 +4,8 @@ Updated: 2026-12-05. Read AGENTS.md for collaboration rules and README.md for se
 
 ## Current planning checkpoint
 
-Working directly on main, eight commits ahead of origin/main; no push requested.
-Latest committed slice: 0b411f5 (report successful spell slot count changes). Defaults,
+Working directly on main, nine commits ahead of origin/main; no push requested.
+Latest committed slice: e80b6ab (handle button count command text). Defaults,
 increasing, shrinking/clearing, and numeric range validation are reviewed and
 committed. All 19 tests passed at that checkpoint. ButtonSettings is not loaded
 by the TOC or connected to UI/persistence; in-game behavior is unchanged.
@@ -42,7 +42,12 @@ All 22 tests and Commands module syntax validation pass in Fedora; no refactorin
 needed. User approved the green implementation; committing the command handler.
 Neither module is connected through the TOC/UI. Next proposed test for agreement:
 "buttons invalid" returns false and leaves settings/assignments unchanged. This
-should already pass through tonumber returning nil and setCount rejecting it.
+already passes through tonumber returning nil and setCount rejecting it. User
+approved adding this test. Added the uncommitted command-level test asserting false
+and unchanged count/assignments. All 23 tests pass in Fedora with no production
+changes or refactoring. User approved the passing regression test; committing it.
+No red claimed: behavior was already implemented. Next proposed step: discuss
+WoW slash-command integration and its in-game acceptance check before edits.
 WoW slash-command registration, feedback, and combat policy are separate slices.
 After this slice: slash-command integration, character
 persistence, and visible slots, with each test/implementation reviewed separately.
