@@ -4,8 +4,8 @@ Updated: 2026-12-05. Read AGENTS.md for collaboration rules and README.md for se
 
 ## Current planning checkpoint
 
-Working directly on main, six commits ahead of origin/main; no push requested.
-Latest committed slice: 1a23b03 (reject fractional spell slot counts). Defaults,
+Working directly on main, seven commits ahead of origin/main; no push requested.
+Latest committed slice: 3127a25 (reject non-numeric spell slot counts). Defaults,
 increasing, shrinking/clearing, and numeric range validation are reviewed and
 committed. All 19 tests passed at that checkpoint. ButtonSettings is not loaded
 by the TOC or connected to UI/persistence; in-game behavior is unchanged.
@@ -25,8 +25,16 @@ string with number). User approved the red test. Implemented an early
 type(count) ~= "number" guard returning false before comparisons or mutation.
 All 20 tests and module syntax validation pass in Fedora; no refactoring needed.
 User approved the green implementation; committing this passing slice.
-In-game behavior is unchanged. Next proposed test for agreement: a successful
-count change returns true. This is followed by slash-command integration, character
+In-game behavior is unchanged. User agreed to the success-result test. Added an
+uncommitted test: setCount(defaults, 4) returns true. Red verified in Fedora:
+20 successes, one failure (actual nil versus expected true). User approved the red
+test. Added return true after settings.count is updated and documented the result.
+All 21 tests and module syntax validation pass in Fedora; no refactoring needed.
+User approved the green implementation; committing the success-result slice.
+In-game behavior is unchanged. Next proposed behavior for agreement: parse
+`buttons 4` into a numeric count at the command boundary, then apply through the
+reviewed settings function. Review one test at a time; no command implementation yet.
+After this slice: slash-command integration, character
 persistence, and visible slots, with each test/implementation reviewed separately.
 
 Verify Forever's spell cursor APIs before implementing drag/drop. Party/combat

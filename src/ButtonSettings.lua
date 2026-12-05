@@ -9,7 +9,7 @@ function ButtonSettings.defaults()
 end
 
 --- Update the visible slot count in place, clearing assignments in removed slots.
---- Return false without changes unless count is a whole number in 1–10.
+--- Return true on success, or false without changes unless count is a whole number in 1–10.
 function ButtonSettings.setCount(settings, count)
     if type(count) ~= "number" then
         return false
@@ -28,4 +28,5 @@ function ButtonSettings.setCount(settings, count)
         settings.spells[slot] = nil
     end
     settings.count = count
+    return true
 end

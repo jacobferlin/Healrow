@@ -9,6 +9,15 @@ describe("ButtonSettings", function()
         assert.are.same({ count = 3, spells = {} }, settings)
     end)
 
+    it("returns true when accepting a valid slot count", function()
+        local ButtonSettings = loadModule("ButtonSettings")
+        local settings = ButtonSettings.defaults()
+
+        local accepted = ButtonSettings.setCount(settings, 4)
+
+        assert.is_true(accepted)
+    end)
+
     it("rejects zero slots without changing settings", function()
         local ButtonSettings = loadModule("ButtonSettings")
         local settings = { count = 3, spells = { [1] = 12345, [3] = 67890 } }
