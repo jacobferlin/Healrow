@@ -5,31 +5,26 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 ## Current checkpoint
 
 Working directly on main; no push requested.
-Latest approved slice: request layout updates after accepted count commands.
-Previous commit: `e0e4f52` (Render saved spell slots on startup).
-Startup creates rows after saved settings load, with 43px buttons, 10px gap from
-health bar, and 5px between buttons. Row/panel widths follow saved count. Empty
-slots have dark fills and no spell action; assigned slots use real spell icons.
-All 29 tests and Startup syntax validation passed. User verified saved slot count,
-empty clicks without casting/errors, health/name display, health-bar dragging,
-and changed count after reload. Startup integration is committed.
+Latest reviewed slice: invalid count commands do not request layout updates.
+Previous commit: `cdfe1c6` (Request layout updates after accepted count commands).
+Commands.handle accepts optional fifth argument applyLayout(settings), invoked
+only after setCount accepts the count. The accepted-command test verifies the
+same settings table and updated count at callback time. Reviewed and committed;
+all 30 tests and Commands syntax validation passed at that checkpoint.
 
-User authorized continuing to live count updates. Reviewed test in
-tests/Commands_spec.lua passes applyLayout as a proposed fifth function argument
-to Commands.handle. For an accepted "buttons 4" command, it expects true, the same
-settings table passed to applyLayout, and a count of 4 captured at callback time.
-Capturing the number verifies update ordering rather than observing later mutation.
-Red verified in Fedora: 29 successes, 1 failure, 0 errors; callback is never called,
-so appliedSettings remains nil. User approved the red test.
-Implemented optional fifth argument applyLayout: retain setCount's result, call
-applyLayout(settings) when accepted and a callback is supplied, then return the
-result. Optionality preserves existing callers until Startup integration.
-All 30 tests and Commands syntax validation pass in Fedora. No refactoring needed.
-User approved the green implementation; committing this passing slice.
-Next proposed test: an invalid count command must not call applyLayout. This should
-already pass through the accepted guard; no red or production change is expected.
-Rejected-command callback behavior and actual UI resizing remain separate slices.
-Current commands still require reload to apply the layout.
+User approved adding and reviewed the passing invalid-count callback regression test
+in tests/Commands_spec.lua sends "buttons invalid" with a callback that flips a
+boolean, then asserts rejection and that the callback was not invoked.
+All 31 tests pass in Fedora. Behavior already existed: no red result, production
+change, or refactoring needed. Committing this approved passing test.
+Next proposed behavior: a valid count command during combat must not invoke the
+layout callback. Actual UI resizing remains a subsequent integration slice.
+
+Startup integration (`e0e4f52`) creates rows after saved settings load, with 43px
+buttons, 10px health-to-button gap, and 5px between buttons. Row/panel widths follow
+saved count. User verified counts, empty clicks without casting/errors, health/name
+display, health-bar dragging, and changed count after reload. Current commands
+still require reload to apply the layout; Startup does not pass applyLayout yet.
 
 Spell editing is not implemented. Former hardcoded Holy Light is only available
 if assigned in saved settings. Assigned-spell casting in the new UI and party
