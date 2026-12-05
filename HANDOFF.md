@@ -4,33 +4,34 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 
 ## Current checkpoint
 
-Working directly on main, twenty-three commits ahead of origin/main; no push requested.
-Latest commit: `089a703` (Apply button count changes to rows immediately).
-Live resizing is reviewed, committed, and verified in-game: growth/shrink/regrowth,
-empty clicks, health/name display, dragging, invalid/combat rejection without
-warnings, commands after combat, and count persistence after reload. All 32 tests
-and Startup syntax validation passed. Assigned-spell reuse and party behavior
-remain unverified; empty solo slots do not establish those behaviors.
+Working directly on main; no push requested.
+Latest approved slice: preserve saved panel position during combat.
+Previous commit: `b14d3a1` (Capture panel position after dragging outside combat).
+PanelMovement.stop optionally receives settings, stops movement outside combat,
+then saves GetPoint(1)'s anchor names/offsets in settings.position. The relative
+frame object is excluded. Capture and ordering are reviewed; 33 tests and syntax
+validation passed at that checkpoint. Startup already guards drag start directly
+with InCombatLockdown; no PanelMovement.start extraction has been requested.
 
-User requested saving panel position because reload resets it to center.
-Current uncommitted test in tests/PanelMovement_spec.lua extends stop(panel,
-inCombatLockdown, settings). Outside combat, it must stop the drag, then read the
-final GetPoint values and write settings.position = { point, relativePoint, x, y },
-preserving existing count/spells. The fake GetPoint asserts movement stopped first.
-The relative frame object is deliberately excluded from saved data. Integration
-must establish/reuse the correct screen-relative anchor; scale/anchor correctness
-requires in-game verification, not just this fake.
-Red verified in Fedora: 32 successes, 1 failure, 0 errors; position is missing.
-User chose simple per-character position saving and approved continuing with the
-pending capture test. Edit Mode/layout profiles are deferred; no dependency added.
-Implemented optional third settings argument to PanelMovement.stop: after stopping
-outside combat, GetPoint(1) supplies anchor names/offsets for settings.position.
-The relative frame return is ignored. Optionality preserves Startup until integration.
-All 33 tests and PanelMovement syntax validation pass in Fedora. No refactoring
-needed. User approved the implementation after confirming Startup already guards
-drag start with InCombatLockdown. Committing the passing position-capture slice.
-Combat position preservation and restoration on startup remain separate reviewed
-steps. Startup still does not supply settings, so reload still resets position.
+User chose simple per-character position saving; Edit Mode/layout profiles are
+deferred with no dependency added. Startup integration/restoration remain pending,
+so reload still resets position. Correct screen-relative anchors and UI scaling
+need in-game verification. Entering combat mid-drag remains unresolved.
+
+Reviewed regression test in tests/PanelMovement_spec.lua verifies a
+combat drag-stop preserves an existing saved position and invokes neither GetPoint
+nor StopMovingOrSizing (test fakes error if called). This is our combat policy,
+not a claim that reading coordinates is prohibited by WoW.
+All 34 tests pass in Fedora. No red result or production changes: the existing
+guard already provides this behavior. No refactoring needed. User approved the
+passing regression test; committing it before startup integration.
+Next proposed step: connect position capture and restore saved anchors on startup,
+with an in-game drag/reload check; retain the default anchor for unsaved characters.
+
+Live resizing (`089a703`) is reviewed and verified in-game: growth/shrink/regrowth,
+empty clicks, health/name display, dragging, invalid/combat rejection without
+warnings, commands after combat, and count persistence. Assigned-spell reuse and
+party behavior remain unverified; empty solo slots do not establish them.
 
 Deferred Edit Mode reference: https://github.com/p3lim-wow/LibEditMode/wiki
 The library supports frame editing and layout callbacks, but addon-owned saved
