@@ -1,6 +1,19 @@
 local loadModule = dofile("tests/support/loadModule.lua")
 
 describe("ButtonSettings", function()
+    it("retains existing character settings when loading", function()
+        local ButtonSettings = loadModule("ButtonSettings")
+        local saved = { count = 5, spells = { [1] = 12345, [3] = 67890 } }
+
+        local settings = ButtonSettings.load(saved)
+
+        assert.are.equal(saved, settings)
+        assert.are.same({
+            count = 5,
+            spells = { [1] = 12345, [3] = 67890 },
+        }, settings)
+    end)
+
     it("starts with three empty spell slots", function()
         local ButtonSettings = loadModule("ButtonSettings")
 

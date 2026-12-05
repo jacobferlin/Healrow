@@ -8,6 +8,11 @@ function ButtonSettings.defaults()
     return { count = 3, spells = {} }
 end
 
+--- Return existing character settings unchanged, preserving the mutable table.
+function ButtonSettings.load(saved)
+    return saved
+end
+
 --- Update the visible slot count in place, clearing assignments in removed slots.
 --- Return true on success, or false without changes unless count is a whole number in 1–10.
 function ButtonSettings.setCount(settings, count)
