@@ -5,6 +5,25 @@ describe("Commands", function()
         return false
     end
 
+    it("requests a layout update after accepting the new count", function()
+        local ButtonSettings = loadModule("ButtonSettings")
+        local Commands = loadModule("Commands")
+        local settings = ButtonSettings.defaults()
+        local appliedSettings
+        local countWhenApplied
+        local function applyLayout(updatedSettings)
+            appliedSettings = updatedSettings
+            countWhenApplied = updatedSettings.count
+        end
+
+        local accepted = Commands.handle("buttons 4", settings,
+            ButtonSettings.setCount, outOfCombat, applyLayout)
+
+        assert.is_true(accepted)
+        assert.are.equal(settings, appliedSettings)
+        assert.are.equal(4, countWhenApplied)
+    end)
+
     it("rejects count changes during combat without changing settings", function()
         local ButtonSettings = loadModule("ButtonSettings")
         local Commands = loadModule("Commands")

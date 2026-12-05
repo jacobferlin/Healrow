@@ -5,29 +5,35 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 ## Current checkpoint
 
 Working directly on main; no push requested.
-Latest reviewed slice: render saved spell slots on startup, approved for commit.
-Previous commit: `41989a7` (Verify configured count produces five row actions).
-ActionConfiguration.forSettings is reviewed and tested for default empty slots,
-assigned spells in their original slots, and a configured count of five.
+Latest approved slice: request layout updates after accepted count commands.
+Previous commit: `e0e4f52` (Render saved spell slots on startup).
+Startup creates rows after saved settings load, with 43px buttons, 10px gap from
+health bar, and 5px between buttons. Row/panel widths follow saved count. Empty
+slots have dark fills and no spell action; assigned slots use real spell icons.
+All 29 tests and Startup syntax validation passed. User verified saved slot count,
+empty clicks without casting/errors, health/name display, health-bar dragging,
+and changed count after reload. Startup integration is committed.
 
-User authorized startup slot integration. Reviewed Startup changes:
-- Move row creation into Healrow's ADDON_LOADED callback after settings initialize.
-- Build each row's buttons from forSettings, replacing hardcoded Holy Light.
-- Keep 43px square frames, 10px health-to-button gap, and 5px between buttons.
-- Size rows/panel to fit the saved count. Empty slots have dark fills and no action.
-- Assigned spells retain real icons and secure row-unit targeting.
-- Command success feedback explains that reload is required for layout changes.
-All 29 tests and Startup syntax validation pass in Fedora. No wiring-only tests
-added. README updated. No new files or dependencies. User confirmed all requested
-in-game checks work: saved slot count and empty frames after reload, empty clicks
-without casting/errors, health/name display, health-bar dragging, and changed count
-after another reload. Committing the verified startup integration.
-Next proposed step for discussion: apply accepted count commands to visible rows
-immediately outside combat. Agree on the behavior and review checks before edits.
-Spell editing is not
-yet implemented, so formerly hardcoded Holy Light is no longer available unless
-assigned in saved settings. Assigned-spell casting remains unverified in this UI.
-Party behavior remains unverified; do not claim solo checks establish it.
+User authorized continuing to live count updates. Reviewed test in
+tests/Commands_spec.lua passes applyLayout as a proposed fifth function argument
+to Commands.handle. For an accepted "buttons 4" command, it expects true, the same
+settings table passed to applyLayout, and a count of 4 captured at callback time.
+Capturing the number verifies update ordering rather than observing later mutation.
+Red verified in Fedora: 29 successes, 1 failure, 0 errors; callback is never called,
+so appliedSettings remains nil. User approved the red test.
+Implemented optional fifth argument applyLayout: retain setCount's result, call
+applyLayout(settings) when accepted and a callback is supplied, then return the
+result. Optionality preserves existing callers until Startup integration.
+All 30 tests and Commands syntax validation pass in Fedora. No refactoring needed.
+User approved the green implementation; committing this passing slice.
+Next proposed test: an invalid count command must not call applyLayout. This should
+already pass through the accepted guard; no red or production change is expected.
+Rejected-command callback behavior and actual UI resizing remain separate slices.
+Current commands still require reload to apply the layout.
+
+Spell editing is not implemented. Former hardcoded Holy Light is only available
+if assigned in saved settings. Assigned-spell casting in the new UI and party
+behavior remain unverified; solo checks do not establish them.
 
 Settings retention, first-use defaults, and persistence integration are reviewed
 and committed (`55cdc19` for integration). User confirmed reload persistence works;
