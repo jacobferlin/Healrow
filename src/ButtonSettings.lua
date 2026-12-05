@@ -9,9 +9,15 @@ function ButtonSettings.defaults()
 end
 
 --- Update the visible slot count in place, clearing assignments in removed slots.
---- Return false without changes for counts outside 1–10; other validation is pending.
+--- Return false without changes unless count is a whole number in 1–10.
+--- Assumes a numeric input; non-numeric validation is pending.
 function ButtonSettings.setCount(settings, count)
     if count < 1 or count > 10 then
+        return false
+    end
+
+    -- Only accept whole numbers: a fractional count has a nonzero remainder.
+    if count % 1 ~= 0 then
         return false
     end
 

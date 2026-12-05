@@ -4,8 +4,8 @@ Updated: 2026-12-05. Read AGENTS.md for collaboration rules and README.md for se
 
 ## Current planning checkpoint
 
-Working directly on main, four commits ahead of origin/main; no push requested.
-Latest committed slice: ce94528 (reject counts below one). Defaults, increasing,
+Working directly on main, five commits ahead of origin/main; no push requested.
+Latest committed slice: b0cbd43 (reject counts above ten). Defaults, increasing,
 and shrinking/clearing were previously reviewed and committed. All 17 tests passed
 at that checkpoint. ButtonSettings is not loaded by the TOC or connected to UI or
 persistence yet; in-game behavior is unchanged.
@@ -17,15 +17,18 @@ assignments when shrinking. User expanded the allowed range to 1–10 on Decembe
 User explicitly chose mutable settings; UI updates must be applied at the WoW
 boundary rather than assuming table mutation updates buttons automatically.
 
-Current uncommitted test in tests/ButtonSettings_spec.lua rejects count 11:
-setCount must return false and leave the count and assignments unchanged.
-Demonstrated red in Fedora: 17 successes, one failure because count became 11.
-User approved the red test. Implemented count < 1 or count > 10 guard returning
-false before mutation. All 18 tests and module syntax validation pass in Fedora.
-No refactoring needed. User approved the green implementation; committing this slice.
-Next proposed test for agreement: count ten is accepted and existing assignments
-are preserved. Acceptance of ten, fractional/non-numeric
-inputs, and success-result behavior still need review/coverage.
+Upper-limit slice was reviewed green: all 18 tests and module syntax validation
+passed in Fedora. User declined an explicit acceptance-of-ten test; do not add it.
+User agreed to a fractional-count rejection test. Current uncommitted test in
+tests/ButtonSettings_spec.lua requests 3.5, expects false, and expects unchanged
+settings/assignments. Demonstrated red in Fedora: 18 successes, one failure because
+count became 3.5. User approved the red test. Added count % 1 ~= 0 to the early
+rejection guard. User requested a separate whole-number guard with an explanatory
+comment; extracted that if-statement after the range check. All 19 tests and module
+syntax validation pass in Fedora after refactoring. User approved the refactor and
+explicitly requested commit; committing this passing fractional-count slice.
+Next proposed step: agree on non-numeric rejection behavior/test before edits;
+success-result behavior also remains open. No UI/TOC/persistence changes.
 
 Verify Forever's spell cursor APIs before implementing drag/drop. Party/combat
 verification and world/roster health refresh remain open alternatives.
