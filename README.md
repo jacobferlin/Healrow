@@ -39,6 +39,33 @@ Fixed party rows with secure unit watches and event-driven name updates are
 implemented. Solo display and self-casting have been verified; party roster changes
 and combat visibility still need in-game verification.
 
+## Domain language
+
+These terms describe Healrow's behavior; they do not prescribe classes or modules.
+
+| Term | Meaning |
+| --- | --- |
+| **Party** | The group whose members Healrow displays for healing. |
+| **Party member** | A member whose health is displayed and who can receive a spell through Healrow. |
+| **Spell** | An ability the player can assign to a slot and cast. |
+| **Slot** | An ordered position in the player's configuration, with an optional assigned spell. |
+| **Button** | A clickable control for a slot with an assigned spell, displayed for a particular party member. Clicking it casts that spell on that member. Empty slots have no button. |
+
+The same slot configuration is shared across party members. For example, five slots
+may contain three spells and two empty positions. Each displayed member then has
+three buttons, at the positions of the assigned slots. Slots describe configuration;
+buttons represent assigned spells in the UI.
+Reducing the slot count removes trailing slots and their assignments. Increasing
+it adds empty slots.
+
+Terms such as **frame** and **unit token** describe WoW implementation details.
+A visual row groups a member's name, health, and buttons; it is not an additional
+gameplay entity. Existing code names may predate this vocabulary.
+
+The current implementation still creates clickable WoW button frames for empty
+slots, with no casting action. This differs from the agreed model above; aligning
+the implementation is pending. The appearance of empty slots is not defined here.
+
 ## Visual design reference
 
 See the [art-style notes and original game screenshots](docs/design/README.md)
