@@ -5,20 +5,20 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 ## Current checkpoint
 
 Working directly on main; no push requested.
-Latest reviewed slice: invalid count commands do not request layout updates.
-Previous commit: `cdfe1c6` (Request layout updates after accepted count commands).
+Latest approved slice: combat count commands do not request layout updates.
+Previous commit: `186623f` (Verify invalid count commands skip layout updates).
 Commands.handle accepts optional fifth argument applyLayout(settings), invoked
-only after setCount accepts the count. The accepted-command test verifies the
-same settings table and updated count at callback time. Reviewed and committed;
-all 30 tests and Commands syntax validation passed at that checkpoint.
+only after setCount accepts the count. Accepted-command ordering and invalid-count
+callback suppression are reviewed and committed.
 
-User approved adding and reviewed the passing invalid-count callback regression test
-in tests/Commands_spec.lua sends "buttons invalid" with a callback that flips a
-boolean, then asserts rejection and that the callback was not invoked.
-All 31 tests pass in Fedora. Behavior already existed: no red result, production
-change, or refactoring needed. Committing this approved passing test.
-Next proposed behavior: a valid count command during combat must not invoke the
-layout callback. Actual UI resizing remains a subsequent integration slice.
+User approved adding and reviewed the passing combat callback regression test in
+tests/Commands_spec.lua sends a valid "buttons 4" command with inCombatLockdown
+returning true and a callback that flips a boolean. It asserts rejection and no
+layout callback. All 32 tests pass in Fedora. Behavior already existed: no red
+result, production change, or refactoring needed. Committing this approved test.
+Next proposed step: connect Startup's layout callback, reusing existing rows and
+buttons, applying accepted count changes outside combat. Discuss implementation
+and in-game growth/shrink/combat checks before integration.
 
 Startup integration (`e0e4f52`) creates rows after saved settings load, with 43px
 buttons, 10px health-to-button gap, and 5px between buttons. Row/panel widths follow

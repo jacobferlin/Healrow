@@ -5,6 +5,25 @@ describe("Commands", function()
         return false
     end
 
+    it("does not request a layout update during combat", function()
+        local ButtonSettings = loadModule("ButtonSettings")
+        local Commands = loadModule("Commands")
+        local settings = ButtonSettings.defaults()
+        local layoutRequested = false
+        local function applyLayout()
+            layoutRequested = true
+        end
+        local function inCombatLockdown()
+            return true
+        end
+
+        local accepted = Commands.handle("buttons 4", settings,
+            ButtonSettings.setCount, inCombatLockdown, applyLayout)
+
+        assert.is_false(accepted)
+        assert.is_false(layoutRequested)
+    end)
+
     it("does not request a layout update for an invalid count", function()
         local ButtonSettings = loadModule("ButtonSettings")
         local Commands = loadModule("Commands")
