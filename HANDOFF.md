@@ -4,31 +4,30 @@ Updated: 2026-12-05. Read AGENTS.md for collaboration rules and README.md for se
 
 ## Current planning checkpoint
 
-Working directly on main, five commits ahead of origin/main; no push requested.
-Latest committed slice: b0cbd43 (reject counts above ten). Defaults, increasing,
-and shrinking/clearing were previously reviewed and committed. All 17 tests passed
-at that checkpoint. ButtonSettings is not loaded by the TOC or connected to UI or
-persistence yet; in-game behavior is unchanged.
+Working directly on main, six commits ahead of origin/main; no push requested.
+Latest committed slice: 1a23b03 (reject fractional spell slot counts). Defaults,
+increasing, shrinking/clearing, and numeric range validation are reviewed and
+committed. All 19 tests passed at that checkpoint. ButtonSettings is not loaded
+by the TOC or connected to UI/persistence; in-game behavior is unchanged.
 
 Agreed scope: shared count and spell assignments across every row, spells only
 (macros deferred), per-character persistence, `/healrow buttons N`, three empty
 slots initially, drop-to-replace editing outside combat, and clearing removed
-assignments when shrinking. User expanded the allowed range to 1–10 on December 5.
-User explicitly chose mutable settings; UI updates must be applied at the WoW
-boundary rather than assuming table mutation updates buttons automatically.
+assignments when shrinking. Allowed range is 1–10. User explicitly chose mutable
+settings; UI updates must be applied at the WoW boundary. User declined an explicit
+acceptance-of-ten test; do not add it. Keep the whole-number rejection in its own
+if-statement with the explanatory remainder comment, as requested by the user.
 
-Upper-limit slice was reviewed green: all 18 tests and module syntax validation
-passed in Fedora. User declined an explicit acceptance-of-ten test; do not add it.
-User agreed to a fractional-count rejection test. Current uncommitted test in
-tests/ButtonSettings_spec.lua requests 3.5, expects false, and expects unchanged
-settings/assignments. Demonstrated red in Fedora: 18 successes, one failure because
-count became 3.5. User approved the red test. Added count % 1 ~= 0 to the early
-rejection guard. User requested a separate whole-number guard with an explanatory
-comment; extracted that if-statement after the range check. All 19 tests and module
-syntax validation pass in Fedora after refactoring. User approved the refactor and
-explicitly requested commit; committing this passing fractional-count slice.
-Next proposed step: agree on non-numeric rejection behavior/test before edits;
-success-result behavior also remains open. No UI/TOC/persistence changes.
+Current uncommitted test in tests/ButtonSettings_spec.lua passes "invalid" as the
+count, expects false, and expects unchanged settings/assignments. User agreed to
+adding this test. Red verified in Fedora: 19 successes, one error (attempt to compare
+string with number). User approved the red test. Implemented an early
+type(count) ~= "number" guard returning false before comparisons or mutation.
+All 20 tests and module syntax validation pass in Fedora; no refactoring needed.
+User approved the green implementation; committing this passing slice.
+In-game behavior is unchanged. Next proposed test for agreement: a successful
+count change returns true. This is followed by slash-command integration, character
+persistence, and visible slots, with each test/implementation reviewed separately.
 
 Verify Forever's spell cursor APIs before implementing drag/drop. Party/combat
 verification and world/roster health refresh remain open alternatives.

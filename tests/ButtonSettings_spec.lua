@@ -22,6 +22,19 @@ describe("ButtonSettings", function()
         assert.is_false(accepted)
     end)
 
+    it("rejects a non-numeric slot count without changing settings", function()
+        local ButtonSettings = loadModule("ButtonSettings")
+        local settings = { count = 3, spells = { [1] = 12345, [3] = 67890 } }
+
+        local accepted = ButtonSettings.setCount(settings, "invalid")
+
+        assert.are.same({
+            count = 3,
+            spells = { [1] = 12345, [3] = 67890 },
+        }, settings)
+        assert.is_false(accepted)
+    end)
+
     it("rejects a fractional slot count without changing settings", function()
         local ButtonSettings = loadModule("ButtonSettings")
         local settings = { count = 3, spells = { [1] = 12345, [3] = 67890 } }
