@@ -5,27 +5,21 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 ## Current checkpoint
 
 Working directly on main; no push requested.
-Latest approved slice: preserve assigned spells in row actions.
-Previous commit: `8bb4e69` (Build empty row actions from button settings).
-The reviewed ActionConfiguration.forSettings loops from 1 through settings.count
-and returns a fresh empty action { unit = unit } for each slot. All 27 tests and
-module syntax validation passed. It is not connected to the UI yet.
+Latest reviewed slice: verify five configured row actions, approved for commit.
+Previous commit: `495913d` (Preserve assigned spells in row actions).
+ActionConfiguration.forSettings builds one action per configured slot. Assigned
+spells use forSpell with the row's unit; empty slots contain only the unit.
+Default slots and mixed assigned/empty slots are reviewed and committed.
+The transformation is not connected to the UI yet.
 
-Reviewed test in tests/ActionConfiguration_spec.lua: a spell assigned
-only to slot 2 must become a spell action in slot 2 targeting party2; slots 1 and
-3 remain empty actions targeting party2. Fixture spell ID 12345 is opaque.
-Red verified in Fedora: 27 successes, 1 failure, 0 errors. Slot 2 currently lacks
-both type and spell. User approved the red test.
-Implemented a per-slot spell lookup: when the ID is not nil, delegate to the
-existing forSpell helper; otherwise retain the empty unit-only action. Updated
-the function contract. All 28 tests and module syntax validation pass in Fedora.
-No additional refactoring needed. User approved the green implementation;
-this passing slice is ready to commit. UI is unchanged.
-Next proposed test: a configured count of five produces exactly five row actions.
-This is expected to pass already; do not claim a red result or change production
-code unnecessarily. Discuss/review this regression test before further integration.
-Configured-count coverage and startup/command layout integration remain subsequent
-reviewed steps. Current UI still has one hardcoded Holy Light button per row.
+User approved adding and reviewed the passing five-slot regression test in
+tests/ActionConfiguration_spec.lua asserting the complete result contains exactly
+five empty actions targeting party1 when settings.count is five. All 29 tests pass
+in Fedora. This behavior already existed: no red result, production change, or
+refactoring was needed. Committing this approved passing test.
+Next proposed step: discuss startup UI integration using the saved count/actions,
+with an in-game check for empty slots. Command-driven live layout updates remain
+a subsequent slice. Current UI still has one hardcoded Holy Light button per row.
 
 Settings retention, first-use defaults, and persistence integration are reviewed
 and committed (`55cdc19` for integration). User confirmed reload persistence works;
