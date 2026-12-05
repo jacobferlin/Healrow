@@ -4,34 +4,27 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 
 ## Current checkpoint
 
-Working directly on main; no push requested.
-Latest reviewed slice: per-character settings persistence integration, ready to commit.
-Previous committed slice: Load default button settings for a new character.
-Previous slice: `b7ff2b2` (Retain existing character button settings when loading).
-User approved the passing existing-settings implementation. It returns the supplied
-table unchanged; all 25 tests and module syntax validation passed before commit.
+Working directly on main, fifteen commits ahead of origin/main; no push requested.
+Latest commit: `55cdc19` (Persist button settings per character).
+Settings retention, first-use defaults, and persistence integration are reviewed
+and committed. All 26 tests and relevant syntax checks passed before integration
+review. User confirmed reload persistence works; character isolation is unverified
+because they only have one character. Do not request that check until one is available.
 
-The first-use test in `tests/ButtonSettings_spec.lua` checks that load(nil) returns
-{ count = 3, spells = {} } for a character with no saved settings.
-Red verified in Fedora: 25 successes, 1 failure, 0 errors; actual nil versus the
-expected defaults table. User approved the red test.
-Implemented an explicit saved == nil guard returning ButtonSettings.defaults();
-existing settings still return unchanged. Updated the function contract comment.
-All 26 tests and module syntax validation pass in Fedora; no refactoring needed.
-User approved the green implementation; this passing slice is committed.
-User authorized continuing with WoW persistence integration:
-TOC declares SavedVariablesPerCharacter: HealrowCharacterSettings; Startup waits
-for its own ADDON_LOADED, assigns ButtonSettings.load's result to the global and
-the command's local settings reference, then unregisters the listener. No new files
-or wiring-only tests. All 26 existing tests and Startup/ButtonSettings syntax checks
-pass in Fedora. README documents the lifecycle and manual verification.
-User reports the in-game check works, except character isolation could not be
-tested because they have only one character. Reload persistence is verified;
-character isolation remains unverified. Do not request a second-character check
-until one is available. Committing the reviewed integration.
-Next proposed step for discussion: apply the shared button count to visible rows,
-with empty slots and out-of-combat layout updates. Agree on the first behavior
-and review its test before implementation; this layout work has not started.
+User authorized continuing toward visible spell slots. Current uncommitted test:
+`ActionConfiguration.forSettings(ButtonSettings.defaults(), "party1")` should
+return three empty action tables, each containing only unit = "party1". This
+starts a pure settings-to-row-actions transformation in the existing action module.
+Empty slots carry neither spell nor action type.
+Red verified in Fedora: 26 successes, 0 failures, 1 error because forSettings is absent.
+User approved the test. Implemented forSettings using a numeric loop from 1 through
+settings.count, creating a fresh { unit = unit } table per slot. Spell assignments
+are explicitly not applied yet. All 27 tests and module syntax validation pass in
+Fedora; no refactoring needed. No UI changes. User approved the implementation;
+committing this passing slice before the spell-assignment behavior.
+Further behaviors include honoring configured counts and spell assignments; startup
+and command-driven layout integration require separate reviewed steps and in-game
+verification. Current UI still has one hardcoded Holy Light button per row.
 
 ## Agreed settings scope
 
