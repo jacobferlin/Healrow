@@ -4,8 +4,8 @@ Updated: 2026-12-05. Read AGENTS.md for collaboration rules and README.md for se
 
 ## Current planning checkpoint
 
-Working directly on main, nine commits ahead of origin/main; no push requested.
-Latest committed slice: e80b6ab (handle button count command text). Defaults,
+Working directly on main, ten commits ahead of origin/main; no push requested.
+Latest committed slice: 67df630 (verify invalid button count command). Defaults,
 increasing, shrinking/clearing, and numeric range validation are reviewed and
 committed. All 19 tests passed at that checkpoint. ButtonSettings is not loaded
 by the TOC or connected to UI/persistence; in-game behavior is unchanged.
@@ -46,8 +46,22 @@ already passes through tonumber returning nil and setCount rejecting it. User
 approved adding this test. Added the uncommitted command-level test asserting false
 and unchanged count/assignments. All 23 tests pass in Fedora with no production
 changes or refactoring. User approved the passing regression test; committing it.
-No red claimed: behavior was already implemented. Next proposed step: discuss
-WoW slash-command integration and its in-game acceptance check before edits.
+No red claimed: behavior was already implemented. User approved first slash-command
+integration scope: valid count updates in-memory settings with success feedback;
+invalid input preserves settings with usage feedback; reject changes during combat.
+Persistence and visible layout remain separate. Initial in-game check: valid/invalid
+commands outside combat, correct chat feedback, no errors; combat needs verification too.
+Started with one combat-rule test: Commands.handle receives an injected
+inCombatLockdown function returning true, must reject "buttons 4" with false and
+preserve count/assignments. Red verified in Fedora: 23 successes, one failure;
+count changes to four. User clarified the real WoW function versus injected test
+replacement, then approved the test. Implemented the early combat guard in
+Commands.handle with required fourth argument inCombatLockdown. Existing noncombat
+tests explicitly pass a false-returning function. All 24 tests and Commands module
+syntax validation pass in Fedora. No additional refactoring needed. User approved
+the implementation after discussing the callback wiring and requested continuation.
+Committing the combat guard, then adding the agreed WoW registration/feedback slice.
+In-game combat remains unverified.
 WoW slash-command registration, feedback, and combat policy are separate slices.
 After this slice: slash-command integration, character
 persistence, and visible slots, with each test/implementation reviewed separately.

@@ -1,12 +1,35 @@
 local loadModule = dofile("tests/support/loadModule.lua")
 
 describe("Commands", function()
+    local function outOfCombat()
+        return false
+    end
+
+    it("rejects count changes during combat without changing settings", function()
+        local ButtonSettings = loadModule("ButtonSettings")
+        local Commands = loadModule("Commands")
+        local settings = { count = 3, spells = { [1] = 12345, [3] = 67890 } }
+        local function inCombatLockdown()
+            return true
+        end
+
+        local accepted = Commands.handle("buttons 4", settings,
+            ButtonSettings.setCount, inCombatLockdown)
+
+        assert.are.same({
+            count = 3,
+            spells = { [1] = 12345, [3] = 67890 },
+        }, settings)
+        assert.is_false(accepted)
+    end)
+
     it("rejects non-numeric count text without changing settings", function()
         local ButtonSettings = loadModule("ButtonSettings")
         local Commands = loadModule("Commands")
         local settings = { count = 3, spells = { [1] = 12345, [3] = 67890 } }
 
-        local accepted = Commands.handle("buttons invalid", settings, ButtonSettings.setCount)
+        local accepted = Commands.handle("buttons invalid", settings,
+            ButtonSettings.setCount, outOfCombat)
 
         assert.is_false(accepted)
         assert.are.same({
@@ -20,7 +43,7 @@ describe("Commands", function()
         local Commands = loadModule("Commands")
         local settings = ButtonSettings.defaults()
 
-        Commands.handle("buttons 4", settings, ButtonSettings.setCount)
+        Commands.handle("buttons 4", settings, ButtonSettings.setCount, outOfCombat)
 
         assert.are.equal(4, settings.count)
     end)
