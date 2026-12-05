@@ -8,8 +8,12 @@ function ButtonSettings.defaults()
     return { count = 3, spells = {} }
 end
 
---- Return existing character settings unchanged, preserving the mutable table.
+--- Preserve existing character settings, or return fresh defaults when saved is nil.
 function ButtonSettings.load(saved)
+    if saved == nil then
+        return ButtonSettings.defaults()
+    end
+
     return saved
 end
 

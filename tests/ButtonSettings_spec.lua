@@ -1,6 +1,14 @@
 local loadModule = dofile("tests/support/loadModule.lua")
 
 describe("ButtonSettings", function()
+    it("loads defaults when the character has no saved settings", function()
+        local ButtonSettings = loadModule("ButtonSettings")
+
+        local settings = ButtonSettings.load(nil)
+
+        assert.are.same({ count = 3, spells = {} }, settings)
+    end)
+
     it("retains existing character settings when loading", function()
         local ButtonSettings = loadModule("ButtonSettings")
         local saved = { count = 5, spells = { [1] = 12345, [3] = 67890 } }

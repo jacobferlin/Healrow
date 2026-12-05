@@ -4,19 +4,22 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 
 ## Current checkpoint
 
-Working directly on main, twelve commits ahead of origin/main; no push requested.
-Latest commit: `7d4c136` (Register button count slash command with feedback).
-Working tree was clean at session start. User requested per-character persistence.
+Working directly on main, fourteen commits ahead of origin/main; no push requested.
+Latest committed slice: Load default button settings for a new character.
+Previous slice: `b7ff2b2` (Retain existing character button settings when loading).
+User approved the passing existing-settings implementation. It returns the supplied
+table unchanged; all 25 tests and module syntax validation passed before commit.
 
-Added one uncommitted test in `tests/ButtonSettings_spec.lua`:
-`ButtonSettings.load(saved)` retains an existing character settings table by
-identity and preserves its count and spell assignments.
-Red verified in Fedora: 24 successes, 0 failures, 1 error because `load` is absent.
-User approved the test after discussing its integration. Implemented load(saved)
-as return saved, with a concise contract comment. All 25 tests and ButtonSettings
-syntax validation pass in Fedora. No refactoring needed. Changes remain uncommitted.
-STOP for user green/implementation review before committing or the next behavior.
-Next proposed behavior: load(nil) returns fresh defaults for a first-use character.
+The first-use test in `tests/ButtonSettings_spec.lua` checks that load(nil) returns
+{ count = 3, spells = {} } for a character with no saved settings.
+Red verified in Fedora: 25 successes, 1 failure, 0 errors; actual nil versus the
+expected defaults table. User approved the red test.
+Implemented an explicit saved == nil guard returning ButtonSettings.defaults();
+existing settings still return unchanged. Updated the function contract comment.
+All 26 tests and module syntax validation pass in Fedora; no refactoring needed.
+User approved the green implementation; this passing slice is committed.
+Next proposed step: discuss the TOC saved-variable declaration
+and startup lifecycle integration, with in-game reload/character-isolation checks.
 WoW persistence integration remains a subsequent slice; Startup is unchanged.
 
 ## Agreed settings scope
