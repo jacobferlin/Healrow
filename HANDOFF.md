@@ -5,21 +5,29 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 ## Current checkpoint
 
 Working directly on main; no push requested.
-Latest reviewed slice: verify five configured row actions, approved for commit.
-Previous commit: `495913d` (Preserve assigned spells in row actions).
-ActionConfiguration.forSettings builds one action per configured slot. Assigned
-spells use forSpell with the row's unit; empty slots contain only the unit.
-Default slots and mixed assigned/empty slots are reviewed and committed.
-The transformation is not connected to the UI yet.
+Latest reviewed slice: render saved spell slots on startup, approved for commit.
+Previous commit: `41989a7` (Verify configured count produces five row actions).
+ActionConfiguration.forSettings is reviewed and tested for default empty slots,
+assigned spells in their original slots, and a configured count of five.
 
-User approved adding and reviewed the passing five-slot regression test in
-tests/ActionConfiguration_spec.lua asserting the complete result contains exactly
-five empty actions targeting party1 when settings.count is five. All 29 tests pass
-in Fedora. This behavior already existed: no red result, production change, or
-refactoring was needed. Committing this approved passing test.
-Next proposed step: discuss startup UI integration using the saved count/actions,
-with an in-game check for empty slots. Command-driven live layout updates remain
-a subsequent slice. Current UI still has one hardcoded Holy Light button per row.
+User authorized startup slot integration. Reviewed Startup changes:
+- Move row creation into Healrow's ADDON_LOADED callback after settings initialize.
+- Build each row's buttons from forSettings, replacing hardcoded Holy Light.
+- Keep 43px square frames, 10px health-to-button gap, and 5px between buttons.
+- Size rows/panel to fit the saved count. Empty slots have dark fills and no action.
+- Assigned spells retain real icons and secure row-unit targeting.
+- Command success feedback explains that reload is required for layout changes.
+All 29 tests and Startup syntax validation pass in Fedora. No wiring-only tests
+added. README updated. No new files or dependencies. User confirmed all requested
+in-game checks work: saved slot count and empty frames after reload, empty clicks
+without casting/errors, health/name display, health-bar dragging, and changed count
+after another reload. Committing the verified startup integration.
+Next proposed step for discussion: apply accepted count commands to visible rows
+immediately outside combat. Agree on the behavior and review checks before edits.
+Spell editing is not
+yet implemented, so formerly hardcoded Holy Light is no longer available unless
+assigned in saved settings. Assigned-spell casting remains unverified in this UI.
+Party behavior remains unverified; do not claim solo checks establish it.
 
 Settings retention, first-use defaults, and persistence integration are reviewed
 and committed (`55cdc19` for integration). User confirmed reload persistence works;
@@ -39,8 +47,7 @@ ButtonSettings defaults/count mutation and Commands parsing/combat guard are
 implemented and reviewed. TOC loads both before Startup. Startup initializes
 character settings on ADDON_LOADED, registers the slash command, and prints success, combat
 rejection, or usage feedback. User verified valid/invalid commands, combat
-rejection, and existing casting/dragging in-game. Counts do not yet change visible
-buttons. Reload persistence is verified; character isolation remains unverified.
+rejection, and existing casting/dragging in-game. Counts now determine visible slots at startup; commands require reload. Reload persistence is verified; character isolation remains unverified.
 Standalone Lua tests will not prove saving/reloading or
 isolation between characters; those require in-game checks.
 

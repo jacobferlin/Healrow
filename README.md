@@ -4,9 +4,10 @@ Visible healing spell buttons beside each party member.
 
 For session continuity, read [AGENTS.md](AGENTS.md) and [HANDOFF.md](HANDOFF.md).
 
-The solo prototype displays your full character name and a Holy Light button.
+The prototype displays your full character name and the saved number of spell slots.
+Startup slot counts and empty-slot behavior were verified in Forever.
 Each name sits inside a health bar with a custom bronze border shared with the
-square Holy Light button. Appearance was approved in Forever. The latest integration
+square spell buttons. Appearance was approved in Forever. The latest integration
 reads current health when a row is created or shown and now listens to
 `UNIT_HEALTH` and `UNIT_MAXHEALTH` filtered by its fixed unit token. Continuous
 health changes were verified in-game; maximum-health handling produces no client
@@ -23,7 +24,8 @@ Both use [the custom frame asset](media/BronzeFrame.tga), an uncompressed 256x25
 straight edges. The generated source is preserved in
 [the design references](docs/design/README.md). WoW loads the image by its addon
 texture path; it is not listed as executable code in the TOC.
-The real spell icon comes from `C_Spell.GetSpellTexture(647)` and is not tinted.
+Assigned spell icons come from `C_Spell.GetSpellTexture(spellId)` and are not tinted.
+Empty slots use a dark fill and have no spell action; spell editing is not implemented.
 The custom frames, hover/pressed feedback, self-casting with another target selected,
 and dragging were confirmed in-game by the user.
 The permanent drag header has now been removed. Drag a health-bar area to move
@@ -52,14 +54,16 @@ The direction uses green health bars with names inside, thin bronze borders,
 five spell buttons per row, and no enclosing window or permanent title bar.
 Health percentages are omitted at full health. Spell icons are illustrative;
 incoming healing is a visual proposal whose Forever behavior remains unverified.
-Live health bars and the five-button layout are not yet implemented.
+Live health bars and configurable startup slots are implemented and verified in Forever.
 
 ## Development
 
 ### Character settings
 
 `/healrow buttons N` accepts whole numbers from 1–10 outside combat. Settings
-default to three empty spell slots. Counts do not yet change the visible layout.
+default to three empty spell slots. Startup creates the saved number of slots on
+every row. Count commands require a reload to update the visible layout in this
+slice; live resizing is not implemented.
 `Healrow.toc` declares `HealrowCharacterSettings` as SavedVariablesPerCharacter.
 Startup waits for Healrow's `ADDON_LOADED`, then uses ButtonSettings.load to retain
 the restored table or create defaults. The command handler mutates that same table;
@@ -101,8 +105,8 @@ The existing **Test Healrow** task also uses the same launcher.
 
 The first test checks that a spell action configuration preserves the supplied
 spell ID and targets the player. Its spell ID is a fixture, not a verified
-Forever Holy Light ID. The startup prototype uses spell ID 647, confirmed on the
-development paladin. `Healrow.toc` targets Forever interface 16001.
+Forever Holy Light ID. The former hardcoded prototype used spell ID 647, confirmed on the
+development paladin; startup now uses saved assignments. `Healrow.toc` targets Forever interface 16001.
 
 ## Continuous integration
 

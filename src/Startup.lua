@@ -2,20 +2,6 @@ local addonName, addon = ...
 
 local settings
 
--- Saved variables are available after this addon's ADDON_LOADED event.
--- Keep the command's local reference and WoW's saved global on the same table.
-local settingsLoader = CreateFrame("Frame")
-settingsLoader:RegisterEvent("ADDON_LOADED")
-settingsLoader:SetScript("OnEvent", function(self, event, loadedAddonName)
-    if loadedAddonName ~= addonName then
-        return
-    end
-
-    HealrowCharacterSettings = addon.ButtonSettings.load(HealrowCharacterSettings)
-    settings = HealrowCharacterSettings
-    self:UnregisterEvent("ADDON_LOADED")
-end)
-
 SLASH_HEALROW1 = "/healrow"
 --- WoW supplies command text; this boundary supplies settings and real WoW dependencies.
 --- Commands reject combat changes before modifying settings or protected UI.
@@ -24,7 +10,7 @@ SlashCmdList["HEALROW"] = function(message)
         addon.ButtonSettings.setCount, InCombatLockdown)
 
     if accepted then
-        print("Healrow: button count set to " .. settings.count .. ".")
+        print("Healrow: button count set to " .. settings.count .. ". Reload to apply the layout.")
     elseif InCombatLockdown() then
         print("Healrow: button count cannot be changed during combat.")
     else
@@ -78,12 +64,12 @@ local function drawHealthBorder(frame)
     end
 end
 
---- Build a fixed-slot row and its spell button during addon loading, outside combat.
---- WoW owns visibility; event callbacks only refresh text, never protected attributes.
+--- Build a fixed-unit row and its configured spell slots after settings load, outside combat.
+--- WoW owns visibility; row event callbacks refresh names/health, never protected attributes.
 local function createRow(unit, index)
     local row = CreateFrame("Button", nil, panel, "SecureUnitButtonTemplate")
     row:EnableMouse(false)
-    row:SetSize(260, 45)
+    row:SetSize(212 + 48 * settings.count, 45)
     row:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -(index - 1) * 48)
 
     -- Read health on creation/show and on WoW-filtered changes for this token.
@@ -156,41 +142,62 @@ local function createRow(unit, index)
     refreshName()
     refreshHealth()
 
-    -- Temporary prototype: Holy Light ID confirmed on the development character.
-    local action = addon.ActionConfiguration.forSpell(647, unit)
-    local button = addon.SpellButton.create(row, CreateFrame)
-    addon.SpellButton.configure(button, action)
+    local actions = addon.ActionConfiguration.forSettings(settings, unit)
+    for slot, action in ipairs(actions) do
+        local button = addon.SpellButton.create(row, CreateFrame)
+        addon.SpellButton.configure(button, action)
 
-    button:SetSize(43, 43)
-    button:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+        button:SetSize(43, 43)
+        button:SetPoint("LEFT", row, "LEFT", 217 + (slot - 1) * 48, 0)
 
-    -- Resolve artwork from the same spell ID used by the secure action.
-    local icon = button:CreateTexture(nil, "BACKGROUND")
-    icon:SetAllPoints(button)
-    icon:SetTexture(C_Spell.GetSpellTexture(action.spell))
+        -- Resolve artwork from the same spell ID used by the secure action.
+        local icon = button:CreateTexture(nil, "BACKGROUND")
+        icon:SetAllPoints(button)
+        if action.spell ~= nil then
+            icon:SetTexture(C_Spell.GetSpellTexture(action.spell))
+        else
+            icon:SetTexture("Interface\\Buttons\\WHITE8X8")
+            icon:SetVertexColor(0.06, 0.05, 0.04, 1)
+        end
 
-    -- The mask includes padding: use its native atlas size, not the icon's size,
-    -- so the visible cutout fills the rim rather than shrinking the spell artwork.
-    local iconMask = button:CreateMaskTexture()
-    iconMask:SetAtlas("UI-HUD-ActionBar-IconFrame-Mask", true)
-    iconMask:SetPoint("CENTER", icon, "CENTER", 0, 0)
-    iconMask:SetSize(iconMask:GetWidth() * 43 / 45, iconMask:GetHeight() * 43 / 45)
-    icon:AddMaskTexture(iconMask)
+        -- The mask includes padding: use its native atlas size, not the icon's size,
+        -- so the visible cutout fills the rim rather than shrinking the spell artwork.
+        local iconMask = button:CreateMaskTexture()
+        iconMask:SetAtlas("UI-HUD-ActionBar-IconFrame-Mask", true)
+        iconMask:SetPoint("CENTER", icon, "CENTER", 0, 0)
+        iconMask:SetSize(iconMask:GetWidth() * 43 / 45, iconMask:GetHeight() * 43 / 45)
+        icon:AddMaskTexture(iconMask)
 
-    -- Custom rim shares height, material, and corner proportions with the bar.
-    -- Keep separate feedback textures so the secure button still responds visually.
-    button:SetNormalTexture(frameTexture)
-    button:SetPushedTexture(frameTexture)
-    button:SetHighlightTexture(frameTexture, "ADD")
-    button:GetPushedTexture():SetVertexColor(0.65, 0.65, 0.65, 1)
-    button:GetHighlightTexture():SetAlpha(0.25)
+        -- Custom rim shares height, material, and corner proportions with the bar.
+        -- Keep separate feedback textures so the secure button still responds visually.
+        button:SetNormalTexture(frameTexture)
+        button:SetPushedTexture(frameTexture)
+        button:SetHighlightTexture(frameTexture, "ADD")
+        button:GetPushedTexture():SetVertexColor(0.65, 0.65, 0.65, 1)
+        button:GetHighlightTexture():SetAlpha(0.25)
+    end
 
     -- Register last: the watch may immediately show or hide the whole row.
     addon.PartyRow.watchUnit(row, unit, RegisterUnitWatch)
 end
 
--- Allocate all slots once. Unit watches handle occupancy without rebuilding frames.
-local units = { "player", "party1", "party2", "party3", "party4" }
-for index, unit in ipairs(units) do
-    createRow(unit, index)
-end
+-- Saved variables are available after this addon's ADDON_LOADED event.
+-- Keep the command's local reference and WoW's saved global on the same table.
+local settingsLoader = CreateFrame("Frame")
+settingsLoader:RegisterEvent("ADDON_LOADED")
+settingsLoader:SetScript("OnEvent", function(self, event, loadedAddonName)
+    if loadedAddonName ~= addonName then
+        return
+    end
+
+    HealrowCharacterSettings = addon.ButtonSettings.load(HealrowCharacterSettings)
+    settings = HealrowCharacterSettings
+    -- 207px bar, 10px gap, then 43px buttons separated by 5px gaps.
+    panel:SetWidth(212 + 48 * settings.count)
+    -- Allocate rows once; unit watches handle occupancy without rebuilding frames.
+    local units = { "player", "party1", "party2", "party3", "party4" }
+    for index, unit in ipairs(units) do
+        createRow(unit, index)
+    end
+    self:UnregisterEvent("ADDON_LOADED")
+end)
