@@ -4,29 +4,32 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 
 ## Current checkpoint
 
-Working directly on main; no push requested.
-Latest approved slice: preserve saved panel position during combat.
-Previous commit: `b14d3a1` (Capture panel position after dragging outside combat).
-PanelMovement.stop optionally receives settings, stops movement outside combat,
-then saves GetPoint(1)'s anchor names/offsets in settings.position. The relative
-frame object is excluded. Capture and ordering are reviewed; 33 tests and syntax
-validation passed at that checkpoint. Startup already guards drag start directly
-with InCombatLockdown; no PanelMovement.start extraction has been requested.
+Working directly on main, twenty-five commits ahead of origin/main; no push requested.
+Latest commit: `c09122f` (Verify combat preserves saved panel position).
+User approved extracting responsibilities from the 233-line Startup, starting with
+slot lifecycle and meaningful tests. Position restoration remains pending afterward.
 
-User chose simple per-character position saving; Edit Mode/layout profiles are
-deferred with no dependency added. Startup integration/restoration remain pending,
-so reload still resets position. Correct screen-relative anchors and UI scaling
-need in-game verification. Entering combat mid-drag remains unresolved.
+New uncommitted tests/SpellSlots_spec.lua checks three slots -> one -> three reuses
+the original three button objects with only three total factory calls. Red verified:
+34 successes, 1 error because src/SpellSlots.lua was absent. User said continue.
+Implemented src/SpellSlots.lua with update(slots, actions, createButton,
+configureButton): iterate dense actions, allocate only missing slots, configure
+active slots, and retain buttons beyond the active count. No WoW globals; callbacks
+provide creation/configuration. Visibility and removed-action clearing are explicitly
+not implemented yet. Module is not in the TOC or connected to Startup.
+All 35 tests and module syntax validation passed in Fedora. Removed unused Show/Hide
+fake methods from this reuse-only test; final suite rerun also passes.
+User approved continuing after green review; committing the reuse behavior.
+Next proposed behavior: removed slots are hidden; restored slots shown. Clearing
+stale secure actions also needs coverage before integrating into Startup. Later
+extractions can move row construction to PartyRow and visuals to SpellButton.
 
-Reviewed regression test in tests/PanelMovement_spec.lua verifies a
-combat drag-stop preserves an existing saved position and invokes neither GetPoint
-nor StopMovingOrSizing (test fakes error if called). This is our combat policy,
-not a claim that reading coordinates is prohibited by WoW.
-All 34 tests pass in Fedora. No red result or production changes: the existing
-guard already provides this behavior. No refactoring needed. User approved the
-passing regression test; committing it before startup integration.
-Next proposed step: connect position capture and restore saved anchors on startup,
-with an in-game drag/reload check; retain the default anchor for unsaved characters.
+PanelMovement.stop optionally captures position after stopping outside combat.
+Capture and combat preservation are reviewed/committed. Startup already guards
+start directly; no start extraction performed. User chose simple per-character
+position saving, deferring Edit Mode and dependencies. Startup does not yet pass
+settings or restore position, so reload still resets it. Screen-relative anchor
+and UI-scale correctness need in-game verification. Mid-drag combat is unresolved.
 
 Live resizing (`089a703`) is reviewed and verified in-game: growth/shrink/regrowth,
 empty clicks, health/name display, dragging, invalid/combat rejection without
