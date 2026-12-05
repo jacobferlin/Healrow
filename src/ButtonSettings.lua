@@ -9,9 +9,9 @@ function ButtonSettings.defaults()
 end
 
 --- Update the visible slot count in place, clearing assignments in removed slots.
---- Return false without changes for counts below one; other validation is pending.
+--- Return false without changes for counts outside 1–10; other validation is pending.
 function ButtonSettings.setCount(settings, count)
-    if count < 1 then
+    if count < 1 or count > 10 then
         return false
     end
 

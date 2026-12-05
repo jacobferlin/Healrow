@@ -1,55 +1,34 @@
 # Healrow session handoff
 
-Updated: 2026-12-02. Read AGENTS.md for collaboration rules and README.md for setup/design.
+Updated: 2026-12-05. Read AGENTS.md for collaboration rules and README.md for setup/design.
 
 ## Current planning checkpoint
 
-Session began on clean main aligned with origin/main at f28bf72
-(maximum-health event refresh). Working directly on main.
-User selected shared button count and spell assignments across every row, spells
-first with macros deferred, and per-character persistence across reloads.
-User selected 1–5 buttons and always-available drop-to-replace editing outside combat.
-User selected `/healrow buttons N`, three empty slots initially, and clearing removed
-assignments when reducing the count. Added tests/ButtonSettings_spec.lua: defaults()
-must return { count = 3, spells = {} }. Demonstrated red in Fedora: 13 successes,
-one error because src/ButtonSettings.lua did not exist. User approved the test.
-Implemented src/ButtonSettings.lua with defaults() returning a fresh defaults table.
-All 14 tests and module syntax validation pass in Fedora. No refactoring needed.
-User approved the green implementation; committed as 509c170 (not pushed). Module is not loaded by
-the TOC or connected to UI/persistence yet. Empty slots are
-represented by absent entries in spells; count independently controls visible slots.
-No implementation is authorized past the required test/review checkpoints. Verify Forever's spell
-cursor APIs before implementing drag/drop; macro APIs can wait until macros are scoped.
-User approved testing count increase. Added an uncommitted test: setCount(settings, 5)
-changes count from three to five in place, preserving fixture spell IDs in slots one
-and three, with slots two/four/five empty. Red verified in Fedora: 14 successes,
-one error because setCount did not exist. User approved the red test. Implemented
-setCount as settings.count = count, leaving assignments untouched. All 15 tests and
-module syntax validation pass in Fedora; no refactoring needed. User discussed pure
-versus mutable settings and explicitly chose to retain the original in-place update.
-Count-increase slice committed as 794d2bb (not pushed). UI changes will need explicit application
-at the WoW boundary; mutating settings alone does not update buttons.
-User approved adding the shrinking test. Uncommitted test now reduces five slots to
-three, expecting assignments in four/five removed and assignments in one/three
-preserved (slot two is empty). Demonstrated red in Fedora: 15 successes, one failure;
-count changes correctly but removed assignments remain. User approved the red test.
-Implemented a numeric loop from count + 1 through the previous count, removing each
-assignment with nil before updating count. All 16 tests and module syntax validation
-pass in Fedora; no refactoring needed. User approved the green implementation and
-requested commit and continuation; shrinking slice committed as 33c5ad1, not pushed.
-User agreed to reject invalid counts without modifying settings rather than clamp.
-Added an uncommitted zero-count test: settings and assignments remain unchanged,
-and setCount returns false. Demonstrated red in Fedora: 16 successes, one failure;
-previous implementation set count to zero and erased assignments. User approved
-the red test. Implemented an early count < 1 guard returning false before mutation.
-All 17 tests and module syntax validation pass in Fedora; no refactoring needed.
-User approved the green implementation; committing the minimum-count guard.
-Next proposed test for agreement: count six returns false without changing settings.
-No UI/TOC/persistence changes.
-Above-five, fractional/non-numeric inputs and success-result behavior remain to be
-covered, one reviewed behavior at a time. Main is three commits ahead of origin/main.
-No TOC, UI, or persistence changes yet.
-Party/combat verification and world/roster health refresh remain open alternatives.
+Working directly on main, four commits ahead of origin/main; no push requested.
+Latest committed slice: ce94528 (reject counts below one). Defaults, increasing,
+and shrinking/clearing were previously reviewed and committed. All 17 tests passed
+at that checkpoint. ButtonSettings is not loaded by the TOC or connected to UI or
+persistence yet; in-game behavior is unchanged.
+
+Agreed scope: shared count and spell assignments across every row, spells only
+(macros deferred), per-character persistence, `/healrow buttons N`, three empty
+slots initially, drop-to-replace editing outside combat, and clearing removed
+assignments when shrinking. User expanded the allowed range to 1–10 on December 5.
+User explicitly chose mutable settings; UI updates must be applied at the WoW
+boundary rather than assuming table mutation updates buttons automatically.
+
+Current uncommitted test in tests/ButtonSettings_spec.lua rejects count 11:
+setCount must return false and leave the count and assignments unchanged.
+Demonstrated red in Fedora: 17 successes, one failure because count became 11.
+User approved the red test. Implemented count < 1 or count > 10 guard returning
+false before mutation. All 18 tests and module syntax validation pass in Fedora.
+No refactoring needed. User approved the green implementation; committing this slice.
+Next proposed test for agreement: count ten is accepted and existing assignments
+are preserved. Acceptance of ten, fractional/non-numeric
+inputs, and success-result behavior still need review/coverage.
+
+Verify Forever's spell cursor APIs before implementing drag/drop. Party/combat
+verification and world/roster health refresh remain open alternatives.
 
 ## Goal and scope
 
