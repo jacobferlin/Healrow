@@ -4,30 +4,40 @@ Updated: 2026-12-05. Read AGENTS.md and README.md at session start.
 
 ## Current checkpoint
 
-Working directly on main, twenty-two commits ahead of origin/main; no push requested.
-Latest commit: `0a0c6d2` (Verify combat count commands skip layout updates).
-Accepted callback ordering and invalid/combat callback suppression are reviewed
-and committed. All 32 tests pass.
+Working directly on main, twenty-three commits ahead of origin/main; no push requested.
+Latest commit: `089a703` (Apply button count changes to rows immediately).
+Live resizing is reviewed, committed, and verified in-game: growth/shrink/regrowth,
+empty clicks, health/name display, dragging, invalid/combat rejection without
+warnings, commands after combat, and count persistence after reload. All 32 tests
+and Startup syntax validation passed. Assigned-spell reuse and party behavior
+remain unverified; empty solo slots do not establish those behaviors.
 
-User authorized live layout integration. Uncommitted Startup changes:
-- Each createRow retains a slots table and returns an updateSlots closure.
-- Startup stores these closures; applyLayout resizes the panel and updates all rows.
-- Each row reuses retained buttons, creating additional slots only when needed.
-- Visible slots refresh secure attributes/icons; removed slots clear attributes
-  and hide. Restored slots refresh from settings, so cleared spells do not return.
-- Slash command passes applyLayout and no longer says reload is required.
-No new files or dependencies. All 32 tests and Startup syntax validation pass in
-Fedora; git diff whitespace check passes. README updated. No wiring-only tests.
-User confirmed all requested live-resizing checks work: growth/shrink/regrowth,
-empty clicks, health/name display, dragging, invalid input rejection, combat rejection
-without warnings, commands after combat, and count persistence after reload.
-Committing this reviewed integration. User requested per-character panel position
-persistence next because resetting to center after reload is irritating.
-Assigned-spell clearing/reuse and party behavior remain unverified unless separately
-checked; empty solo slots cannot establish those behaviors.
+User requested saving panel position because reload resets it to center.
+Current uncommitted test in tests/PanelMovement_spec.lua extends stop(panel,
+inCombatLockdown, settings). Outside combat, it must stop the drag, then read the
+final GetPoint values and write settings.position = { point, relativePoint, x, y },
+preserving existing count/spells. The fake GetPoint asserts movement stopped first.
+The relative frame object is deliberately excluded from saved data. Integration
+must establish/reuse the correct screen-relative anchor; scale/anchor correctness
+requires in-game verification, not just this fake.
+Red verified in Fedora: 32 successes, 1 failure, 0 errors; position is missing.
+User chose simple per-character position saving and approved continuing with the
+pending capture test. Edit Mode/layout profiles are deferred; no dependency added.
+Implemented optional third settings argument to PanelMovement.stop: after stopping
+outside combat, GetPoint(1) supplies anchor names/offsets for settings.position.
+The relative frame return is ignored. Optionality preserves Startup until integration.
+All 33 tests and PanelMovement syntax validation pass in Fedora. No refactoring
+needed. User approved the implementation after confirming Startup already guards
+drag start with InCombatLockdown. Committing the passing position-capture slice.
+Combat position preservation and restoration on startup remain separate reviewed
+steps. Startup still does not supply settings, so reload still resets position.
 
-Startup-only layout was verified before this change: saved counts, empty slots,
-health/name display, dragging, and changed count after reload all worked.
+Deferred Edit Mode reference: https://github.com/p3lim-wow/LibEditMode/wiki
+The library supports frame editing and layout callbacks, but addon-owned saved
+positions and secure-frame verification would still be needed.
+
+Reference for GetPoint's five return values: Blizzard EditModeManager source at
+https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_EditMode/Shared/EditModeManager.lua
 
 Spell editing is not implemented. Former hardcoded Holy Light is only available
 if assigned in saved settings. Assigned-spell casting in the new UI and party
